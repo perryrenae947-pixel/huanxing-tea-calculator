@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" id="colorSchemeMeta" content="only dark">
   <meta name="theme-color" id="themeColorMeta" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" id="statusBarMeta" content="black">
   <meta name="apple-mobile-web-app-title" content="环星算账">
   <meta name="description" content="环星茶物极简经营计算器与经营顾问">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -13,59 +14,62 @@
   <link rel="apple-touch-icon" href="./logo.png">
   <title>环星茶物 · 经营计算器</title>
   <style>
-    :root, [data-theme="dark"] {
-      color-scheme: dark;
+    :root,
+    html[data-theme="dark"],
+    body.theme-dark {
+      color-scheme: only dark;
       --bg: #000000;
-      --s1: #090909;
-      --s2: #121212;
-      --s3: #1b1b1b;
-      --header: rgba(0, 0, 0, 0.90);
-      --line: #1f1f1f;
-      --line-s: #333333;
+      --s1: #0b0b0b;
+      --s2: #141414;
+      --s3: #1e1e1e;
+      --header: rgba(0, 0, 0, 0.88);
+      --line: rgba(255, 255, 255, 0.08);
+      --line-s: rgba(255, 255, 255, 0.16);
       --t1: #ffffff;
-      --t2: #a3a3a3;
-      --t3: #707070;
+      --t2: #9e9e9e;
+      --t3: #636363;
       --inv-bg: #ffffff;
       --inv-t: #000000;
       --inv-hover: #e5e5e5;
-      --bar: #e5e5e5;
-      --track: #1d1d1d;
-      --pos: #4ade80;
-      --pos-bg: rgba(74, 222, 128, 0.10);
-      --pos-line: rgba(74, 222, 128, 0.25);
+      --bar: #ffffff;
+      --track: rgba(255, 255, 255, 0.09);
+      --pos: #34d399;
+      --pos-bg: rgba(52, 211, 153, 0.10);
+      --pos-line: rgba(52, 211, 153, 0.24);
       --neg: #f87171;
       --neg-bg: rgba(248, 113, 113, 0.10);
-      --neg-line: rgba(248, 113, 113, 0.28);
+      --neg-line: rgba(248, 113, 113, 0.24);
       --chat-ai: #111111;
       --chat-user: #ffffff;
       --chat-user-t: #000000;
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     }
 
-    [data-theme="light"] {
-      color-scheme: light;
+    html[data-theme="light"],
+    body.theme-light {
+      color-scheme: only light;
       --bg: #ffffff;
-      --s1: #ffffff;
-      --s2: #f6f6f6;
-      --s3: #ececec;
-      --header: rgba(255, 255, 255, 0.92);
-      --line: #e8e8e8;
-      --line-s: #d4d4d4;
+      --s1: #f8f8f8;
+      --s2: #efefef;
+      --s3: #e5e5e5;
+      --header: rgba(255, 255, 255, 0.90);
+      --line: rgba(0, 0, 0, 0.07);
+      --line-s: rgba(0, 0, 0, 0.15);
       --t1: #000000;
-      --t2: #555555;
-      --t3: #8a8a8a;
+      --t2: #525252;
+      --t3: #8c8c8c;
       --inv-bg: #000000;
       --inv-t: #ffffff;
-      --inv-hover: #242424;
-      --bar: #111111;
-      --track: #ececec;
+      --inv-hover: #222222;
+      --bar: #000000;
+      --track: rgba(0, 0, 0, 0.08);
       --pos: #15803d;
       --pos-bg: rgba(21, 128, 61, 0.08);
-      --pos-line: rgba(21, 128, 61, 0.24);
+      --pos-line: rgba(21, 128, 61, 0.22);
       --neg: #dc2626;
       --neg-bg: rgba(220, 38, 38, 0.07);
-      --neg-line: rgba(220, 38, 38, 0.24);
-      --chat-ai: #f5f5f5;
+      --neg-line: rgba(220, 38, 38, 0.22);
+      --chat-ai: #f4f4f4;
       --chat-user: #000000;
       --chat-user-t: #ffffff;
     }
@@ -87,59 +91,61 @@
     button {
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color .15s, border-color .15s, color .15s, opacity .15s;
+      transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, opacity .16s ease-out, transform .12s ease-out;
     }
     button:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--t1);
       outline-offset: 2px;
     }
     svg.ico {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.65;
+      stroke-width: 1.55;
       stroke-linecap: round;
       stroke-linejoin: round;
       flex: none;
     }
 
-    /* Header */
+    /* Header — Calm, Airy Monochrome Bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
       background: var(--header);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      height: 56px;
-      padding: 0 18px;
+      height: 58px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-logo {
-      width: 42px;
-      height: 32px;
+      width: 38px;
+      height: 30px;
       object-fit: contain;
       flex: none;
       filter: invert(1) grayscale(1) contrast(1.12);
       mix-blend-mode: screen;
     }
-    [data-theme="light"] .brand-logo {
+    [data-theme="light"] .brand-logo,
+    body.theme-light .brand-logo {
       filter: grayscale(1) contrast(1.12);
       mix-blend-mode: multiply;
     }
     .brand-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -147,13 +153,13 @@
     .topbar-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       padding: 0;
-      border-radius: 8px;
-      border: 1px solid var(--line-s);
-      background: var(--s1);
-      color: var(--t1);
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--t2);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -161,26 +167,26 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
-    .icon-btn:hover { background: var(--s3); }
-    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { background: var(--s2); color: var(--t1); }
+    .icon-btn:active { transform: scale(0.92); background: var(--s3); }
 
     .btn {
       height: 34px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--line-s);
-      background: var(--s1);
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
       color: var(--t1);
       font-size: 12px;
       font-weight: 500;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
-    .btn:hover { background: var(--s3); }
+    .btn:hover { background: var(--s2); border-color: var(--line-s); }
     .btn-primary {
       background: var(--inv-bg);
       border-color: var(--inv-bg);
@@ -189,15 +195,15 @@
     }
     .btn-primary:hover { background: var(--inv-hover); border-color: var(--inv-hover); }
 
-    /* Ledger Switcher Bar (Per-ledger persistent drafts!) */
+    /* Ledger Switcher Bar — Whisper-Light Single Strip */
     .ledger-bar {
-      border-bottom: 1px solid var(--line);
       background: var(--bg);
+      border-bottom: 1px solid var(--line);
     }
     .ledger-bar-inner {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 10px 18px;
+      padding: 10px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -206,21 +212,20 @@
     .chip-scroll {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       overflow-x: auto;
       scrollbar-width: none;
       flex: 1;
     }
     .chip-scroll::-webkit-scrollbar { display: none; }
-    .chip-label { font-size: 12px; color: var(--t3); white-space: nowrap; margin-right: 2px; }
     .chip {
       height: 30px;
-      padding: 0 12px;
+      padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid var(--line);
-      background: transparent;
+      border: 1px solid transparent;
+      background: var(--s1);
       color: var(--t2);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 500;
       white-space: nowrap;
       flex: none;
@@ -228,10 +233,9 @@
       align-items: center;
       gap: 5px;
     }
-    .chip:hover { border-color: var(--line-s); color: var(--t1); }
+    .chip:hover { color: var(--t1); background: var(--s2); }
     .chip.active {
       background: var(--inv-bg);
-      border-color: var(--inv-bg);
       color: var(--inv-t);
       font-weight: 600;
     }
@@ -245,7 +249,7 @@
       border-radius: 50%;
       font-size: 13px;
       line-height: 1;
-      opacity: 0.72;
+      opacity: 0.65;
     }
     .chip-del:hover { opacity: 1; background: rgba(128,128,128,0.25); }
     .chip-add {
@@ -255,150 +259,155 @@
       border-radius: 999px;
       border: 1px dashed var(--line-s);
       background: transparent;
-      color: var(--t2);
+      color: var(--t3);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: none;
       touch-action: manipulation;
     }
-    .chip-add:hover { border-color: var(--t1); color: var(--t1); }
-    .saved-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--pos);
-      display: inline-block;
-    }
+    .chip-add:hover { border-color: var(--t1); color: var(--t1); background: var(--s1); }
     .reset-link {
       border: 0;
       background: transparent;
       color: var(--t3);
       font-size: 12px;
-      padding: 4px 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
       white-space: nowrap;
       flex: none;
     }
-    .reset-link:hover { color: var(--t1); }
+    .reset-link:hover { color: var(--t1); background: var(--s1); }
 
     /* Main Workspace */
     .workspace {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 18px 16px 96px;
+      padding: 22px 20px 104px;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
+      gap: 24px;
       align-items: start;
     }
     .col-left, .col-right, .chat-panel { min-width: 0; max-width: 100%; }
 
-    /* Simple Summary Card (Plain Language!) */
+    /* Editorial Summary Ledger */
     .summary-card {
       background: var(--s1);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 20px;
       overflow: hidden;
     }
-    .sum-hero { padding: 20px 20px 18px; border-bottom: 1px solid var(--line); }
+    .sum-hero { padding: 24px 24px 20px; border-bottom: 1px solid var(--line); }
     .sum-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .sum-label { font-size: 12.5px; color: var(--t2); }
+    .sum-label { font-size: 12.5px; color: var(--t2); font-weight: 500; }
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 10px;
-      border-radius: 999px;
+      gap: 6px;
       font-size: 11.5px;
       font-weight: 600;
-      background: var(--s2);
-      border: 1px solid var(--line-s);
       color: var(--t2);
     }
-    .pill.pos { background: var(--pos-bg); border-color: var(--pos-line); color: var(--pos); }
-    .pill.neg { background: var(--neg-bg); border-color: var(--neg-line); color: var(--neg); }
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--t3);
+    }
+    .pill.pos { color: var(--pos); }
+    .pill.pos::before { background: var(--pos); }
+    .pill.neg { color: var(--neg); }
+    .pill.neg::before { background: var(--neg); }
     .sum-big {
-      margin-top: 8px;
-      font-size: 38px;
+      margin-top: 10px;
+      font-size: 42px;
       font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
+      letter-spacing: -0.04em;
+      line-height: 1.06;
     }
     .sum-big.neg { color: var(--neg); }
     .sum-plain {
-      margin-top: 10px;
+      margin-top: 12px;
       font-size: 13px;
       color: var(--t2);
-      line-height: 1.6;
+      line-height: 1.65;
+      text-wrap: pretty;
     }
-    .sum-plain strong { color: var(--t1); }
+    .sum-plain strong { color: var(--t1); font-weight: 600; }
 
-    /* 4 Plain-Language Core Stats */
+    /* 4 Core Stats — Clean Hairline Matrix */
     .stat-4 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1px;
-      background: var(--line);
     }
-    .stat-cell { background: var(--s1); padding: 14px 18px; }
-    .st-lbl { font-size: 12px; color: var(--t3); }
-    .st-val { margin-top: 5px; font-size: 19px; font-weight: 650; letter-spacing: -0.02em; }
+    .stat-cell {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .stat-cell:nth-child(odd) { border-right: 1px solid var(--line); }
+    .stat-cell:nth-last-child(-n+2) { border-bottom: 0; }
+    .st-lbl { font-size: 11.5px; color: var(--t3); }
+    .st-val { margin-top: 6px; font-size: 20px; font-weight: 650; letter-spacing: -0.025em; }
     .st-val.pos { color: var(--pos); }
     .st-val.neg { color: var(--neg); }
-    .st-sub { margin-top: 2px; font-size: 11.5px; color: var(--t3); }
+    .st-sub { margin-top: 3px; font-size: 11px; color: var(--t3); }
 
     /* SKU Contribution Mini Chart */
-    .rank-box { padding: 14px 18px 16px; border-top: 1px solid var(--line); }
-    .rank-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--t3); margin-bottom: 10px; }
-    .rank-head strong { color: var(--t1); font-size: 12.5px; }
-    .rank-list { display: grid; gap: 10px; }
-    .rank-row { display: grid; gap: 5px; }
-    .rank-meta { display: flex; justify-content: space-between; font-size: 12.5px; gap: 8px; }
-    .rank-track { height: 4px; background: var(--track); border-radius: 999px; overflow: hidden; }
+    .rank-box { padding: 18px 22px 20px; border-top: 1px solid var(--line); }
+    .rank-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--t3); margin-bottom: 14px; }
+    .rank-head strong { color: var(--t1); font-size: 12.5px; font-weight: 600; }
+    .rank-list { display: grid; gap: 12px; }
+    .rank-row { display: grid; gap: 6px; }
+    .rank-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; gap: 8px; }
+    .rank-track { height: 3px; background: var(--track); border-radius: 999px; overflow: hidden; }
     .rank-fill { height: 100%; background: var(--bar); border-radius: 999px; }
     .rank-fill.neg { background: var(--neg); }
 
-    /* Section Headings */
+    /* Section Headings — Calm Editorial Labels (No Numbering Clutter) */
     .sec-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin: 20px 2px 10px;
+      margin: 26px 4px 12px;
     }
-    .sec-head:first-child { margin-top: 0; }
-    .sec-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; }
+    .sec-head:first-child { margin-top: 2px; }
+    .sec-head h2 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--t1); letter-spacing: -0.01em; }
     .sec-head span { font-size: 12px; color: var(--t3); }
 
-    /* Simple Cards & Inputs */
+    /* Tonal Surface Cards & Borderless-at-Rest Inputs */
     .box {
       background: var(--s1);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 18px 20px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
     .field { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
     .field.wide { grid-column: 1 / -1; }
-    .field label { font-size: 12px; color: var(--t2); margin-bottom: 5px; display: block; }
+    .field label { font-size: 11.5px; color: var(--t3); margin-bottom: 6px; display: block; font-weight: 500; }
     .inp-wrap { position: relative; }
     .field input {
       width: 100%;
       height: 40px;
       padding: 0 12px;
-      border: 1px solid var(--line-s);
-      border-radius: 8px;
-      background: var(--bg);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--s2);
       color: var(--t1);
       font-size: 15px;
-      font-weight: 550;
+      font-weight: 600;
+      transition: background-color .15s, border-color .15s;
     }
-    .field input:focus { border-color: var(--t1); }
-    .inp-wrap[data-unit]:not([data-unit=""]) input { padding-right: 40px; }
+    .field input:hover { background: var(--s3); }
+    .field input:focus { background: var(--bg); border-color: var(--t1); outline: none; }
+    .inp-wrap[data-unit]:not([data-unit=""]) input { padding-right: 38px; }
     .inp-wrap[data-unit]:not([data-unit=""])::after {
       content: attr(data-unit);
       position: absolute;
-      right: 11px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       font-size: 11.5px;
@@ -406,58 +415,109 @@
       pointer-events: none;
     }
 
-    /* SKU Card (Simplified!) */
-    .sku-list { display: grid; gap: 12px; }
+    /* Streamlined SKU Card (4 Core Inputs Visible + Collapsible Extra Fees) */
+    .sku-list { display: grid; gap: 14px; }
     .sku-card {
       background: var(--s1);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 15px 16px;
+      border-radius: 20px;
+      padding: 16px 18px;
     }
     .sku-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
     }
-    .sku-name-display { font-size: 14px; font-weight: 600; }
-    .sku-ops { display: flex; gap: 4px; }
+    .sku-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .sku-title-input {
+      flex: 1;
+      min-width: 80px;
+      height: 32px;
+      padding: 0 6px;
+      margin-left: -6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--t1);
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .sku-title-input:hover { background: var(--s2); }
+    .sku-title-input:focus { background: var(--bg); border-color: var(--line-s); outline: none; }
+    .sku-channel-input {
+      width: 96px;
+      flex: none;
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--s2);
+      color: var(--t2);
+      font-size: 11.5px;
+      text-align: center;
+    }
+    .sku-channel-input:focus { background: var(--bg); border-color: var(--line-s); color: var(--t1); outline: none; }
+    .sku-ops { display: flex; gap: 2px; flex: none; }
     .op-btn {
       border: 0;
       background: transparent;
       color: var(--t3);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
     }
-    .op-btn:hover { background: var(--s3); color: var(--t1); }
+    .op-btn:hover { background: var(--s2); color: var(--t1); }
     .op-btn.danger:hover { background: var(--neg-bg); color: var(--neg); }
+
+    .sku-extra {
+      margin-top: 10px;
+    }
+    .sku-extra summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: var(--t3);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 0;
+      user-select: none;
+    }
+    .sku-extra summary::-webkit-details-marker { display: none; }
+    .sku-extra summary:hover { color: var(--t2); }
+    .sku-extra[open] summary { margin-bottom: 10px; color: var(--t2); }
 
     .sku-summary {
       margin-top: 12px;
-      padding-top: 11px;
+      padding-top: 12px;
       border-top: 1px solid var(--line);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px 14px;
-      font-size: 12.5px;
-      color: var(--t2);
+      font-size: 12px;
+      color: var(--t3);
     }
-    .sku-summary strong { color: var(--t1); }
+    .sku-summary strong { color: var(--t1); font-weight: 650; }
     .sku-summary strong.neg { color: var(--neg); }
 
     .add-btn {
       width: 100%;
-      margin-top: 12px;
-      height: 42px;
+      margin-top: 14px;
+      height: 44px;
       border: 1px dashed var(--line-s);
-      border-radius: 12px;
+      border-radius: 16px;
       background: transparent;
-      color: var(--t1);
+      color: var(--t2);
       font-size: 13px;
       font-weight: 550;
       display: inline-flex;
@@ -465,19 +525,19 @@
       justify-content: center;
       gap: 6px;
     }
-    .add-btn:hover { border-color: var(--t1); background: var(--s2); }
+    .add-btn:hover { border-color: var(--t1); color: var(--t1); background: var(--s1); }
 
     /* Clean Collapsible Advanced Details */
     details.fold {
       margin-top: 14px;
       background: var(--s1);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 20px;
       overflow: hidden;
     }
     details.fold summary {
       list-style: none;
-      padding: 13px 16px;
+      padding: 15px 20px;
       font-size: 13px;
       font-weight: 600;
       color: var(--t1);
@@ -496,7 +556,7 @@
     .chat-panel {
       background: var(--s1);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 20px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -521,10 +581,10 @@
       gap: 12px;
     }
     .msg {
-      max-width: 90%;
-      padding: 10px 13px;
-      border-radius: 12px;
-      font-size: 13px;
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
       line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-word;
@@ -532,7 +592,7 @@
     .msg.ai {
       align-self: flex-start;
       background: var(--chat-ai);
-      border: 1px solid var(--line);
+      border: 0;
       color: var(--t1);
     }
     .msg.user {
@@ -552,16 +612,16 @@
     .quick-prompts::-webkit-scrollbar { display: none; }
     .q-chip {
       height: 28px;
-      padding: 0 10px;
+      padding: 0 11px;
       border-radius: 999px;
-      border: 1px solid var(--line-s);
+      border: 1px solid var(--line);
       background: transparent;
       color: var(--t2);
       font-size: 11.5px;
       white-space: nowrap;
       flex: none;
     }
-    .q-chip:hover { border-color: var(--t1); color: var(--t1); }
+    .q-chip:hover { border-color: var(--t1); color: var(--t1); background: var(--s2); }
     .chat-input-bar {
       padding: 10px 12px;
       border-top: 1px solid var(--line);
@@ -574,38 +634,41 @@
       width: 36px;
       height: 36px;
       padding: 0;
-      border: 1px solid var(--line-s);
-      border-radius: 9px;
-      background: var(--s1);
-      color: var(--t2);
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--t3);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: none;
       touch-action: manipulation;
     }
-    .chat-gear-btn:hover, .chat-gear-btn.active { border-color: var(--t1); color: var(--t1); }
+    .chat-gear-btn:hover, .chat-gear-btn.active { background: var(--s2); color: var(--t1); }
     .chat-input-bar input {
       flex: 1;
       min-width: 0;
       height: 38px;
-      padding: 0 12px;
-      border: 1px solid var(--line-s);
-      border-radius: 9px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 999px;
       background: var(--s1);
       color: var(--t1);
       font-size: 13px;
     }
+    .chat-input-bar input:focus { border-color: var(--line-s); background: var(--bg); outline: none; }
     .chat-input-bar input::placeholder { color: var(--t3); }
     .chat-send {
+      width: 38px;
       height: 38px;
-      padding: 0 16px;
+      padding: 0;
       border: 0;
-      border-radius: 9px;
+      border-radius: 999px;
       background: var(--inv-bg);
       color: var(--inv-t);
-      font-size: 13px;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex: none;
     }
     .chat-send:hover { background: var(--inv-hover); }
@@ -1005,18 +1068,18 @@
       <div id="mobileSummaryMount"></div>
 
       <div class="sec-head">
-        <h2>1. 我卖哪些茶？</h2>
+        <h2>茶品清单</h2>
         <span id="skuCountText">3 款茶 · 自动保存</span>
       </div>
       <div class="sku-list" id="skuList"></div>
       <button class="add-btn" id="addSkuBtn" type="button">
         <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>再加一款茶</span>
+        <span>添加一款茶</span>
       </button>
 
       <div class="sec-head">
-        <h2>2. 每月固定花多少钱？</h2>
-        <span>改动自动存本机，切换不丢</span>
+        <h2>固定与推广开销</h2>
+        <span>每月固定支出</span>
       </div>
       <div class="box">
         <div class="grid-2">
@@ -1208,8 +1271,10 @@
           <button class="chat-gear-btn" id="toggleApiBtn" type="button" title="AI 接口设置 / 清空聊天" aria-label="AI 接口设置与清空聊天">
             <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
-          <input id="chatInput" type="text" placeholder="直接问，比如：想月赚5万怎么调价？卖多少钱不亏？" autocomplete="off">
-          <button class="chat-send" type="submit">提问</button>
+          <input id="chatInput" type="text" placeholder="直接问，比如：想月赚5万怎么调价？" autocomplete="off">
+          <button class="chat-send" type="submit" aria-label="发送提问" title="发送">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
         </form>
       </section>
     </aside>
@@ -1538,24 +1603,50 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    /* Theme (Single Sun/Moon Toggle) */
-    function applyTheme(t) {
+    /* Theme (Bullet-proof Day/Night Toggle — Resists Mobile/WeChat Force-Dark) */
+    let currentTheme = 'dark';
+    function applyTheme(t, notify) {
       const mode = t === 'light' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', mode);
-      document.getElementById('themeColorMeta').setAttribute('content', mode === 'light' ? '#ffffff' : '#000000');
+      currentTheme = mode;
+      const isLight = mode === 'light';
+      const root = document.documentElement;
+      const body = document.body;
+
+      root.setAttribute('data-theme', mode);
+      root.classList.toggle('theme-light', isLight);
+      root.classList.toggle('theme-dark', !isLight);
+      root.style.colorScheme = isLight ? 'only light' : 'only dark';
+      root.style.backgroundColor = isLight ? '#ffffff' : '#000000';
+
+      if (body) {
+        body.setAttribute('data-theme', mode);
+        body.classList.toggle('theme-light', isLight);
+        body.classList.toggle('theme-dark', !isLight);
+        body.style.backgroundColor = isLight ? '#ffffff' : '#000000';
+        body.style.color = isLight ? '#000000' : '#ffffff';
+      }
+
+      const tc = document.getElementById('themeColorMeta');
+      if (tc) tc.setAttribute('content', isLight ? '#ffffff' : '#000000');
+      const cs = document.getElementById('colorSchemeMeta');
+      if (cs) cs.setAttribute('content', isLight ? 'only light' : 'only dark');
+      const sb = document.getElementById('statusBarMeta');
+      if (sb) sb.setAttribute('content', isLight ? 'default' : 'black');
+
       const sun = document.getElementById('themeSunIcon');
       const moon = document.getElementById('themeMoonIcon');
       const btn = document.getElementById('themeToggleBtn');
       if (sun && moon) {
-        sun.style.display = mode === 'dark' ? '' : 'none';
-        moon.style.display = mode === 'light' ? '' : 'none';
+        sun.style.display = isLight ? 'none' : '';
+        moon.style.display = isLight ? '' : 'none';
       }
       if (btn) {
-        const label = mode === 'dark' ? '切换纯白模式' : '切换纯黑模式';
+        const label = isLight ? '切换黑夜模式' : '切换白天模式';
         btn.setAttribute('title', label);
         btn.setAttribute('aria-label', label);
       }
       try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+      if (notify) showToast(isLight ? '已切换纯白白天模式' : '已切换纯黑夜间模式');
     }
 
     /* Calculation Engine */
@@ -1757,50 +1848,50 @@
         const ratePct = Number((num(sku.channelRate) * 100).toFixed(2));
         return `<article class="sku-card" data-sku-id="${esc(sku.id)}">
           <div class="sku-head">
-            <div class="sku-name-display">${idx + 1}. ${esc(sku.name || '未命名茶品')}</div>
+            <div class="sku-title-group">
+              <input class="sku-title-input" data-field="name" type="text" placeholder="输入茶品名，如明前龙井" value="${esc(sku.name)}">
+              <input class="sku-channel-input" data-field="channel" type="text" placeholder="渠道" value="${esc(sku.channel)}">
+            </div>
             <div class="sku-ops">
               <button class="op-btn" data-action="dup" type="button">复制</button>
-              <button class="op-btn danger" data-action="del" type="button">删除</button>
+              <button class="op-btn danger" data-action="del" type="button">删</button>
             </div>
           </div>
           <div class="grid-2">
             <div class="field">
-              <label>茶品名称</label>
-              <div class="inp-wrap"><input data-field="name" type="text" value="${esc(sku.name)}"></div>
-            </div>
-            <div class="field">
-              <label>在哪卖（渠道）</label>
-              <div class="inp-wrap"><input data-field="channel" type="text" value="${esc(sku.channel)}"></div>
-            </div>
-            <div class="field">
-              <label>卖多少钱 / 盒</label>
+              <label>卖价 / 盒</label>
               <div class="inp-wrap" data-unit="元"><input data-field="price" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(sku.price)}"></div>
             </div>
             <div class="field">
-              <label>一个月卖几盒</label>
+              <label>月销量</label>
               <div class="inp-wrap" data-unit="盒"><input data-field="volume" type="number" step="1" min="0" inputmode="decimal" value="${esc(sku.volume)}"></div>
             </div>
             <div class="field">
-              <label>茶叶进货+分装成本</label>
+              <label>茶叶与分装成本</label>
               <div class="inp-wrap" data-unit="元"><input data-field="teaCost" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(sku.teaCost)}"></div>
             </div>
             <div class="field">
-              <label>礼盒包材+快递售后</label>
+              <label>包材与快递</label>
               <div class="inp-wrap" data-unit="元"><input data-field="fulfilment" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(sku.fulfilment)}"></div>
             </div>
-            <div class="field">
-              <label>平台/支付扣点</label>
-              <div class="inp-wrap" data-unit="%"><input data-field="channelRate" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(ratePct)}"></div>
-            </div>
-            <div class="field">
-              <label>其他每盒零碎费用</label>
-              <div class="inp-wrap" data-unit="元"><input data-field="otherVariable" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(sku.otherVariable)}"></div>
-            </div>
           </div>
+          <details class="sku-extra">
+            <summary data-res="extra">扣点 ${ratePct}% · 零碎费 ¥${num(sku.otherVariable)} ▾</summary>
+            <div class="grid-2">
+              <div class="field">
+                <label>平台 / 支付扣点</label>
+                <div class="inp-wrap" data-unit="%"><input data-field="channelRate" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(ratePct)}"></div>
+              </div>
+              <div class="field">
+                <label>每盒其他零碎费</label>
+                <div class="inp-wrap" data-unit="元"><input data-field="otherVariable" type="number" step="0.1" min="0" inputmode="decimal" value="${esc(sku.otherVariable)}"></div>
+              </div>
+            </div>
+          </details>
           <div class="sku-summary" data-res="sum">
-            <span>每盒实际赚：<strong class="${c.unitContribution < 0 ? 'neg' : ''}">${fmtMoney(c.unitContribution)}</strong></span>
-            <span>每月共留：<strong class="${c.contribution < 0 ? 'neg' : ''}">${fmtMoney(c.contribution)}</strong></span>
-            <span>保本最低卖价：<strong>${c.minBreakEvenPrice ? fmtMoney(c.minBreakEvenPrice) : '—'}</strong></span>
+            <span>每盒赚 <strong class="${c.unitContribution < 0 ? 'neg' : ''}">${fmtMoney(c.unitContribution)}</strong></span>
+            <span>月留 <strong class="${c.contribution < 0 ? 'neg' : ''}">${fmtMoney(c.contribution)}</strong></span>
+            <span>保本价 <strong>${c.minBreakEvenPrice ? fmtMoney(c.minBreakEvenPrice) : '—'}</strong></span>
           </div>
         </article>`;
       }).join('');
@@ -1809,12 +1900,13 @@
     function updateSkuRowSummary(card, sku) {
       const st = getState();
       const c = calcSku(sku, st.settings.taxRate, 1, 1, st.settings.initialStockMonths);
-      const idx = st.skus.findIndex(x => x.id === sku.id);
-      card.querySelector('.sku-name-display').textContent = `${idx + 1}. ${sku.name || '未命名茶品'}`;
+      const ratePct = Number((num(sku.channelRate) * 100).toFixed(2));
+      const extraEl = card.querySelector('[data-res="extra"]');
+      if (extraEl) extraEl.textContent = `扣点 ${ratePct}% · 零碎费 ¥${num(sku.otherVariable)} ▾`;
       card.querySelector('[data-res="sum"]').innerHTML = `
-        <span>每盒实际赚：<strong class="${c.unitContribution < 0 ? 'neg' : ''}">${fmtMoney(c.unitContribution)}</strong></span>
-        <span>每月共留：<strong class="${c.contribution < 0 ? 'neg' : ''}">${fmtMoney(c.contribution)}</strong></span>
-        <span>保本最低卖价：<strong>${c.minBreakEvenPrice ? fmtMoney(c.minBreakEvenPrice) : '—'}</strong></span>
+        <span>每盒赚 <strong class="${c.unitContribution < 0 ? 'neg' : ''}">${fmtMoney(c.unitContribution)}</strong></span>
+        <span>月留 <strong class="${c.contribution < 0 ? 'neg' : ''}">${fmtMoney(c.contribution)}</strong></span>
+        <span>保本价 <strong>${c.minBreakEvenPrice ? fmtMoney(c.minBreakEvenPrice) : '—'}</strong></span>
       `;
     }
 
@@ -2404,10 +2496,17 @@
     }
 
     /* Events */
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-    });
+    let lastThemeTap = 0;
+    function toggleThemeOnce(e) {
+      const now = Date.now();
+      if (now - lastThemeTap < 220) return;
+      lastThemeTap = now;
+      if (e) e.preventDefault();
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+    }
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.addEventListener('click', toggleThemeOnce);
+    themeBtn.addEventListener('touchend', toggleThemeOnce, { passive: false });
     document.querySelectorAll('[data-mob-tab]').forEach(b => b.addEventListener('click', () => applyMobileTab(b.dataset.mobTab)));
     window.addEventListener('resize', syncMobileMount);
 
@@ -3088,7 +3187,7 @@
     });
 
     /* Init */
-    applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } })());
+    applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } })(), false);
     renderSkuList();
     renderSummary();
     refreshChatSub();

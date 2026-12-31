@@ -1,4 +1,4 @@
-const CACHE_NAME = 'huanxing-tea-calculator-v10-minimal-ui';
+const CACHE_NAME = 'huanxing-tea-calculator-v11-swiss-minimal';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './logo.png'];
 
 self.addEventListener('install', event => {
@@ -19,8 +19,9 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  const isNav = event.request.mode === 'navigate' || event.request.url.endsWith('.html') || event.request.url.endsWith('/');
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, isNav ? { cache: 'no-store' } : undefined)
       .then(res => {
         if (res && res.status === 200 && res.type === 'basic') {
           const clone = res.clone();
