@@ -1920,13 +1920,28 @@
         return `按你当前账本和「安全边际」原则，启动与备货账我帮你算清楚了：\n\n1. 首批进货成本（按 ${num(st.settings.initialStockMonths)} 个月销量备货）：约 ${fmtMoney(m.initialStockCost)}（共 ${fmtInt(m.initialStockUnits)} 盒）。\n2. 启动安全资金池（首批进货 + 首月固定与推广开销）：建议手里至少准备 ${fmtMoney(m.launchFund)}。\n3. 日常周转压钱：约 ${fmtMoney(m.cashOccupancy)}（囤货压 ${fmtMoney(m.invCash)} + 回款期压 ${fmtMoney(m.recCash)} − 供应商账期省 ${fmtMoney(m.supCredit)}）。\n4. 最坏情况压力测试（如果前两个月销量只有预期的 70%）：每月利润会降到 ${fmtMoney(conservative.profit)}。\n\n防踩坑建议：\n· 一个人起步（MVP 原则）千万别一次把所有款都压满库存；先拿卖得最稳的 1–2 款小批量分装，用真实复购决定下一批进多少；\n· 礼盒和通用外盒尽量共用同一套尺寸，靠不干胶/腰封区分茶类，能直接砍掉一半包材起订量。`;
       }
 
-      // 4. Customer acquisition / traffic / repurchase / marketing
-      if (/拉新|获客|流量|卖出去|复购|小红书|私域|推广|怎么卖/.test(q)) {
-        const maxCac = m.avgUnitContrib > 0 ? m.avgUnitContrib : 0;
-        return `结合你现在的数据和「一人茶叶品牌」打法，给你一套最省钱的增长动作：\n\n1. 先定红线（你最多花多少钱买一个新客）：\n你现在平均每盒留下 ${fmtMoney(maxCac)}，也就是说首单获客成本绝对不能超过 ${fmtMoney(maxCac)}，否则投流越投越亏。\n\n2. 渠道分工（结合你的产品结构）：\n· 引流款选「${weakest.name}」或小克重试饮装，在小红书/抖音发「办公室怎么 30 秒泡好一杯茶」「真实茶叶冲泡对比」吸精准人；\n· 利润款靠「${strongest.name}」（每盒净赚 ${fmtMoney(strongest.unitContribution)}），导到微信私域和独立站做成交；\n· 发挥你的设计师优势，顺带接「企业节礼定制」，客单高、不烧广告费。\n\n3. 抓住茶叶最核心的钱——复购：\n你设的 90 天复购率是 ${num(st.settings.repeatRate)}%，单靠这批老客复购就能多赚 ${fmtMoney(m.repeatProfit)}。每个包裹放一张冲泡卡 + 扫码领下次试饮样，30 天后微信回访一次「上次那盒快喝完了吧」，复购最稳。`;
+      // 4. Discovery / positioning / sampling / MVP / usability testing
+      if (/找客户|定位|客群|人群|谁买|打样|选茶|克重|冲泡|试喝|试饮|可用性|三角检验|MVP|新品|测款/.test(q)) {
+        return `按「环星茶物」茶品牌起步模型（找客户 → 打样验证），给你一套不压库存的实操方案：\n\n1. 先锁死 1 类最容易成交的人（STP + JTBD）：\n别笼统写“爱喝茶的人”，按「喝茶频率 + 常用杯具 + 购买场景」缩到最小，比如“工作日用保温杯/马克杯泡茶、嫌茶包太碎又嫌功夫茶麻烦的上班族”。找 5–10 位潜在客户只问 3 件事：上次买什么茶、平时用什么杯子怎么泡、哪一步最嫌麻烦。\n\n2. 打样与单品验证（MVP + 三角检验 + 可用性测试）：\n· MVP 原则：先只推 1 款核心茶 + 1 个主规格（你目前账本有 ${m.activeCount} 款，建议集中精力先打穿「${topProfitSku.name}」）；\n· 三角检验：测克重或不同批次原料时，给 2 份相同 + 1 份不同编码盲测，确认真能喝出差别再定克重；\n· 可用性测试：让朋友直接用自己日常杯子拆袋、冲泡、倒茶，不提示，观察哪一步卡壳（撕口、滤渣、投茶量）。\n\n3. 验证信号（决定要不要正式进货）：\n发出 20 份试饮装，若至少 4–5 人愿意按目标价「真掏钱买正装」，再按当前账本备首批货（控制在 ${fmtMoney(m.initialStockCost)} 以内）。`;
       }
 
-      // 5. General diagnosis / which SKU drags down / how to improve profit
+      // 5. Channel / SKU structure / detail page / packaging
+      if (/渠道|独立站|淘宝|天猫|拼多多|京东|跨境|Shopify|详情页|主图|礼盒|组合|引流款|利润款|SKU|上架|包装/.test(q)) {
+        return `结合你当前账本的渠道扣点与单盒利润，给你「环星茶物」多渠道 SKU 排布与上架建议：\n\n1. 角色分工（基于当前真实账本）：\n· 利润主力款：「${topProfitSku.name}」（${topProfitSku.channel}，每盒净赚 ${fmtMoney(topProfitSku.unitContribution)}），适合放在微信私域与品牌独立站承接复购和正装成交；\n· 引流/试饮款：用小克重试饮装或「${weakest.name}」切入公域获客，但务必算清快递与包材（当前单盒履约 ¥${weakest.fulfilment}），宁做「试饮装包邮 + 复购抵扣券」也不做亏本正装；\n· 礼盒增量款：发挥设计优势做节礼/企业定制，通用外盒 + 换腰封/不干胶，压低包材起订量。\n\n2. 详情页与商品描述底线（保真避坑）：\n只写能拿得出实拍或凭证的事实（真实克重、冲泡实拍、干茶/茶汤原图、发货时效），绝不夸大产地或保健功效，防止电商平台「描述不符」退款与合规风险。\n\n3. 验证信号：\n盯紧各渠道扣除扣点与快递后的「每盒实际留钱」，任何单盒利润转负的规格立刻改组合装或下架。`;
+      }
+
+      // 6. Periodic review / PDCA / GRAI / troubleshooting
+      if (/复盘|总结|实验|没卖出去|卖不动|掉量|差评|反馈|下一轮|PDCA|GRAI|翻车|卡住/.test(q)) {
+        return `用「PDCA + GRAI 复盘 + 逆向思维」帮你把这一轮理清，避免瞎忙活：\n\n1. 先隔离沉没成本，看真实数字（当前账本）：\n月销 ${fmtInt(m.totalUnits)} 盒、预计月赚 ${fmtMoney(m.profit)}、保本线 ${m.breakEvenUnits} 盒。之前花掉的打样费/设计费别影响现在判断，只看「下一笔投入能不能赚回来」。\n\n2. 拆开「猜测」和「证据」（GRAI 四步）：\n· 目标 vs 结果：原本打算卖多少盒、实际卖了多少盒？\n· 掉单定位：漏斗里是「没人看（曝光）」→「看了不问（卖点不清）」→「问了不买（价格/信任不够）」→「买了不复购（口感/冲泡体验）」哪一步掉得最狠？\n\n3. 下一轮只改 1 个变量（PDCA 铁律）：\n一次只改一件事（比如只换《茶水间》开头 3 秒、只加 2 盒组合装、或只测试一个新价格），跑满 7–14 天看转化率变化。提前用逆向思维写好止损线：例如“推广花满 ¥500 还没出 3 单就立刻停投换内容”。`;
+      }
+
+      // 7. Customer acquisition / traffic / repurchase / marketing / SCQA scripts
+      if (/拉新|获客|流量|卖出去|复购|小红书|私域|推广|怎么卖|宣发|脚本|文案|茶水间|视频|抖音|朋友圈|内容|卖点/.test(q)) {
+        const maxCac = m.avgUnitContrib > 0 ? m.avgUnitContrib : 0;
+        return `结合你现在的数据和「SCQA + 销售漏斗 + 一人茶叶品牌」打法，给你一套最省钱的宣发与转化动作：\n\n1. 先定获客红线（算账保护现金）：\n你现在平均每盒留下 ${fmtMoney(maxCac)}，首单获客成本绝不能超过 ${fmtMoney(maxCac)}，否则投流越投越亏。\n\n2. 用 SCQA 写《茶水间》/ 小红书 / 朋友圈内容：\n· S（场景）：下午三点办公室犯困，手边只有保温杯/马克杯；\n· C（冲突）：袋泡茶太碎没茶味，原叶茶又怕泡苦、茶叶粘嘴；\n· Q（问题）：怎么 30 秒在工位泡出一杯好喝又不麻烦的茶？\n· A（行动回应）：直接实拍你家「${strongest.name}」拆袋、投茶、出汤过程，用 FAB 讲清“1 袋刚好 1 杯不浪费、耐泡 3–4 次”。\n\n3. 盯紧销售漏斗和 90 天复购：\n按「曝光 → 咨询 → 试饮 → 首购 → 复购」每周记一次数字。你设的 90 天复购率是 ${num(st.settings.repeatRate)}%，光老客复购就能多赚 ${fmtMoney(m.repeatProfit)}。每个包裹放一张冲泡卡 + 扫码领下次试饮样，30 天后微信轻回访一次最有效。`;
+      }
+
+      // 8. General diagnosis / which SKU drags down / how to improve profit
       const weakestShare = m.sales > 0 ? (weakest.sales / m.sales * 100).toFixed(0) : 0;
       const lines = [
         `我刚帮你把当前账本全面体检了一遍：`,
@@ -1945,9 +1960,106 @@
         `2. 把精力向「${strongest.name}」倾斜：它每卖 100 元能留 ¥${(strongest.contributionRate * 100).toFixed(1)}，同样卖 1 万元，它比「${weakest.name}」多赚 ${fmtMoney((strongest.contributionRate - weakest.contributionRate) * 10000)}；`,
         `3. 控制备货现金：首批建议只备 ${fmtMoney(m.initialStockCost)} 以内，别让库存把现金流锁死。`,
         '',
-        '你还可以继续追问具体数字，比如“我想月赚 3 万怎么办”或“打 85 折还赚吗”。'
+        '你还可以继续追问具体数字，比如“我想月赚 3 万怎么办”“打 85 折还赚吗”“帮我写一条《茶水间》脚本”或“怎么找第一批客户”。'
       ];
       return lines.join('\n');
+    }
+
+    /* ============================================================
+       SILENT AUTO-ROUTED OPC TEA BRAND SKILLS (Fused in Backend)
+       Grounded in 知识模型整合.xlsx + E-commerce & UX Research Skills
+       ============================================================ */
+    const ADVISOR_SKILLS = {
+      finance: {
+        name: '算账定价与风控',
+        test: /利润|定价|价格|卖多少|涨价|降价|打.*折|包邮|保本|盈亏|成本|备货|库存|现金|启动|本钱|风险|工资|目标|赚|税|账期|拖后腿/,
+        prompt: [
+          '【自动启用技能：算账定价与风控（盈亏平衡 / 安全边际 / Gabor–Granger / 机会成本）】',
+          '- 必须直接引用当前账本真实数字算清：每盒净赚、保本单量、安全边际、首批备货现金上限与启动资金池；',
+          '- 评估投入产出时区分「账面利润」与「扣除创始人个人工资后的真实净赚（机会成本）」，不让沉没成本绑架决策；',
+          '- 涉及定价/促销时：提供 Gabor–Granger 阶梯试价思路（3–4 个价位测意向 + 真实付款验证），严禁轻易全场打折，优先用「多盒组合摊薄快递」「满送小克重试饮装」替代降价；',
+          '- 必须按不利情形（如销量仅达预期 70%）校验库存和现金流是否在承受范围内。'
+        ].join('\n')
+      },
+      discovery: {
+        name: '找客户与打样验证',
+        test: /找客户|定位|客群|人群|谁买|打样|选茶|克重|规格|冲泡|杯子|试喝|试饮|可用性|三角检验|MVP|新品|测款|需求/,
+        prompt: [
+          '【自动启用技能：找客户与打样验证（STP / JTBD / MVP / 三角检验 / 任务型可用性测试）】',
+          '- 找客户（STP + JTBD）：按喝茶频率、杯具（保温杯/马克杯/飘逸杯）和购买行为聚焦 1 类最易触达的人，给出具体访谈问题（上次怎么买、怎么泡、哪步麻烦、为何愿换）；',
+          '- 打样（MVP）：一人起步先推 1 款核心茶 + 1 个主规格验证真实复购，禁止盲目铺 SKU 压资金；',
+          '- 实测方法：克重或批次差异用「三角检验」（2 份相同 + 1 份不同编码盲测），包装与泡法用「任务型可用性测试」（让顾客独立用自己杯子拆袋冲泡，观察卡点）。'
+        ].join('\n')
+      },
+      marketing: {
+        name: '宣发内容与转化漏斗',
+        test: /宣发|内容|脚本|视频|小红书|抖音|朋友圈|文案|茶水间|流量|拉新|获客|推广|投流|转化|漏斗|复购|留存|卖点|故事|品牌|怎么卖/,
+        prompt: [
+          '【自动启用技能：宣发内容与转化漏斗（SCQA / 《茶水间》 / AISAS / FAB / 销售漏斗）】',
+          '- 写内容/脚本严格用 SCQA 结构（真实办公室或日常泡茶情境 → 痛点冲突 → 提出问题 → 实拍或具体动作回应），并结合 FAB 把工艺与品质翻译成顾客能直观感知的好处；',
+          '- 获客先守账本红线：首单获客成本不得高于当前平均单盒净赚；',
+          '- 用销售漏斗（曝光 → 咨询 → 试饮 → 首购 → 90 天复购）定位掉单最大的一步，优先给低成本老客复购动作（冲泡卡、30 天轻回访、试饮装带复购）。'
+        ].join('\n')
+      },
+      channel: {
+        name: '多渠道上架与 SKU 结构',
+        test: /渠道|独立站|淘宝|天猫|拼多多|京东|私域|微信|跨境|Shopify|Amazon|详情页|主图|礼盒|组合|引流款|利润款|SKU|上架|包装/,
+        prompt: [
+          '【自动启用技能：多渠道上架与 SKU 结构（真实 SKU 保真 / 渠道梯队 / 包装降本）】',
+          '- 严格坚持商品保真原则：绝不编造未提供的产地背书、检测报告、保健功效或销量数据，避免电商平台「描述不符」和合规风险；',
+          '- 结合当前账本各渠道扣点与快递包材成本，合理分工：公域用低门槛试饮装引流，私域与国内独立站承接高毛利正装复购，发挥设计优势拓展节礼/企业定制；',
+          '- 包材尽量采用「通用外盒 + 换腰封/贴纸」降低起订量；详情页按「核心喝法与卖点 → 实拍克重与冲泡体验 → 规格价盘对比 → 发货售后保障」组织。'
+        ].join('\n')
+      },
+      review: {
+        name: '周期复盘与下轮实验',
+        test: /复盘|总结|实验|优化|没卖出去|卖不动|掉量|差评|反馈|下一轮|计划|PDCA|GRAI|KISS|翻车|卡住|调整/,
+        prompt: [
+          '【自动启用技能：周期复盘与下轮实验（PDCA / GRAI / KISS / 逆向思维）】',
+          '- 用 GRAI（目标 → 结果 → 差距分析 → 改进洞察）或 KISS（保留/改进/开始/停止）拆解问题，先剔除沉没成本干扰；',
+          '- 坚持 PDCA 铁律：下一轮实验每次只改 1 个可观察变量，写清预计验证周期与数据指标；',
+          '- 用逆向思维提前写出最容易翻车的 2 个风险点与止损线，明确看到什么信号继续、什么信号立刻停。'
+        ].join('\n')
+      }
+    };
+
+    function buildAdvisorSystemPrompt(question, st, m) {
+      const matched = [];
+      Object.keys(ADVISOR_SKILLS).forEach(k => {
+        if (ADVISOR_SKILLS[k].test.test(question)) matched.push(ADVISOR_SKILLS[k]);
+      });
+      if (!matched.length) matched.push(ADVISOR_SKILLS.finance);
+      const selectedPrompts = matched.slice(0, 2).map(s => s.prompt).join('\n\n');
+
+      const ledgerBlock = [
+        `当前账本：${PRESETS[activeKey].label}（共 ${m.activeCount} 款有效茶品）`,
+        `月总销售额：${fmtMoney(m.sales)}｜月总销量：${m.totalUnits} 盒｜平均每盒净赚：${fmtMoney(m.avgUnitContrib)}`,
+        `预计月利润：${fmtMoney(m.profit)}${m.ownerPay > 0 ? `｜扣个人工资（${fmtMoney(m.ownerPay)}）后净赚：${fmtMoney(m.profitAfterOwner)}` : ''}`,
+        `每月固定费：${fmtMoney(st.settings.fixedCost)}｜每月推广费：${fmtMoney(st.settings.adSpend)}｜保本线：${fmtMoney(m.breakEven)}（约 ${m.breakEvenUnits} 盒）｜安全边际：${fmtRate(m.safety)}`,
+        `首批备货（${num(st.settings.initialStockMonths)}个月）：${fmtMoney(m.initialStockCost)}｜建议启动资金池：${fmtMoney(m.launchFund)}｜日常周转压钱：${fmtMoney(m.cashOccupancy)}`,
+        `90天复购率设定：${num(st.settings.repeatRate)}%（预计复购增利：${fmtMoney(m.repeatProfit)}，含复购月赚：${fmtMoney(m.profitWithRepeat)}）`,
+        `SKU明细：${m.rows.length ? m.rows.map(r => `${r.name}(${r.channel}) 卖¥${r.price}×${r.volume}盒, 进货分装¥${r.teaCost}, 包材快递¥${r.fulfilment}, 扣点${(r.rate*100).toFixed(1)}%, 每盒净赚${fmtMoney(r.unitContribution)}, 月留${fmtMoney(r.contribution)}, 保本最低卖价${fmtMoney(r.minBreakEvenPrice)}`).join('；') : '尚未录入有效茶品'}`
+      ].join('\n');
+
+      return [
+        '你是「环星茶物 CIRCSTAR」的专属 OPC（一人公司）茶叶经营顾问。',
+        '品牌背景：一人轻资产起步，先通过内容平台获客 + 品牌独立站/私域建立信任和复购，再逐步拓展礼盒定制与海外市场。',
+        '',
+        '【核心风格：科学精准 · 精简易懂（必须严格遵守）】',
+        '1. 极简篇幅：默认控制在 180–320 字以内（除非用户明确要求写完整脚本或长方案）。用短句和条列，禁止客套、废话和大段说教；',
+        '2. 科学精准：所有数字必须严格从下方实时账本推导，严禁拍脑袋编造茶叶参数、产地或成交数据；账本缺信息时直接说明缺哪项；明确区分「已算出的事实」与「待实测的假设」；',
+        '3. 大白话表达：不要堆砌晦涩英文缩写（如必须用到专业方法，直接翻译成具体动作和数字）；',
+        '4. 固定 4 段极简结构（让用户 5 秒抓重点）：',
+        '   【结论】1 句话直给判断与核心数字；',
+        '   【依据】2–3 条短句，只列关键算账事实（推测项标明“待实测”）；',
+        '   【行动】最多 3 条可立刻落地的具体动作（带明确金额/盒数/做法）；',
+        '   【验证信号】1 句话写清看什么数据继续、看什么数据立刻停或调整。',
+        '',
+        selectedPrompts,
+        '',
+        '【用户当前实时账本数据】',
+        ledgerBlock
+      ].join('\n');
     }
 
     function normalizeLlmCfg(raw) {
@@ -1994,7 +2106,7 @@
       const payload = {
         model: norm.model || 'deepseek-chat',
         messages,
-        temperature: 0.6
+        temperature: 0.3
       };
       if (maxTokens) payload.max_tokens = maxTokens;
       let res;
@@ -2035,7 +2147,7 @@
         try {
           const st = getState();
           const m = calcSummary(st);
-          const ctx = `你是「环星茶物」的茶叶经营顾问。请用简洁的大白话回答，必须基于用户当前真实账本数据给出可落地的数字和方案：\n当前账本：${PRESETS[activeKey].label}\n月总销售额：${fmtMoney(m.sales)}，总销量：${m.totalUnits}盒，预计月利润：${fmtMoney(m.profit)}，保本线：${fmtMoney(m.breakEven)}（约${m.breakEvenUnits}盒），安全边际：${fmtRate(m.safety)}，固定费：${st.settings.fixedCost}，推广费：${st.settings.adSpend}，个人工资：${st.settings.ownerPay}，首批备货：${fmtMoney(m.initialStockCost)}，启动资金池：${fmtMoney(m.launchFund)}。\nSKU明细：${m.rows.map(r => `${r.name}(${r.channel}) 卖¥${r.price}×${r.volume}盒, 进货¥${r.teaCost}, 包材快递¥${r.fulfilment}, 扣点${(r.rate*100).toFixed(1)}%, 每盒净赚${fmtMoney(r.unitContribution)}, 月留${fmtMoney(r.contribution)}`).join('；')}`;
+          const ctx = buildAdvisorSystemPrompt(q, st, m);
           const recentTurns = chatHistory.slice(-7, -1).map(h => ({
             role: h.role === 'user' ? 'user' : 'assistant',
             content: h.text
