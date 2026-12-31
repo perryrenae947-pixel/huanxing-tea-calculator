@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152b22">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="环星算账">
+  <meta name="description" content="环星茶物多 SKU 经营利润、盈亏平衡、安全边际、复购与首批备货计算器">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="./logo.png">
+  <title>环星茶物 · 经营计算器</title>
+  <style>
+    :root {
+      --pine: #152b22;
+      --pine-deep: #101e17;
+      --leaf: #365c52;
+      --leaf-soft: #e6efe9;
+      --paper: #fafaf6;
+      --surface: #ffffff;
+      --mist: #edf1ea;
+      --edge: #d3dcd3;
+      --edge-soft: #e6ece6;
+      --ink: #1a2923;
+      --mute: #5d6e66;
+      --amber: #966424;
+      --amber-soft: #fbf4e6;
+      --red: #9c3d35;
+      --red-soft: #fdf0ee;
+      --green: #24684c;
+      --green-soft: #eaf5ee;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid #bd872c;
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 250, 246, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--edge);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 48px;
+      height: 38px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--edge-soft);
+      flex: none;
+    }
+    .brand-text { min-width: 0; }
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--pine);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--mute);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: none;
+    }
+    .btn-ghost {
+      height: 36px;
+      padding: 0 11px;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--pine);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-ghost:hover { border-color: var(--leaf); background: var(--mist); }
+    .btn-ghost:active { transform: scale(.98); }
+    .btn-primary {
+      height: 36px;
+      padding: 0 13px;
+      border: 1px solid var(--pine);
+      border-radius: 10px;
+      background: var(--pine);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background .15s;
+    }
+    .btn-primary:hover { background: var(--leaf); border-color: var(--leaf); }
+
+    /* Preset strip */
+    .preset-strip {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .preset-strip::-webkit-scrollbar { display: none; }
+    .preset-label { font-size: 12px; color: var(--mute); white-space: nowrap; flex: none; }
+    .chip {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--edge);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex: none;
+      transition: all .15s;
+    }
+    .chip:hover { border-color: var(--leaf); }
+    .chip.active { background: var(--pine); color: #fff; border-color: var(--pine); }
+
+    /* Mobile top tabs */
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin: 12px 16px 0;
+      padding: 4px;
+      background: var(--mist);
+      border-radius: 12px;
+      border: 1px solid var(--edge-soft);
+    }
+    .mobile-tab {
+      border: 0;
+      background: transparent;
+      color: var(--mute);
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .mobile-tab.active { background: var(--pine); color: #fff; }
+
+    /* Main layout */
+    .workspace {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 16px 96px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .col-right { order: -1; }
+
+    /* Ledger Hero */
+    .ledger-hero {
+      background: linear-gradient(145deg, var(--pine-deep) 0%, var(--pine) 58%, #214035 100%);
+      color: #f7f9f5;
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ledger-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ledger-label { font-size: 12px; color: rgba(247, 249, 245, 0.76); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f6e7c4;
+    }
+    .status-pill.positive { background: rgba(114, 214, 155, 0.18); color: #bff5d2; }
+    .status-pill.negative { background: rgba(245, 134, 126, 0.22); color: #ffd4d0; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .hero-figure {
+      margin-top: 8px;
+      font-family: var(--serif);
+      font-size: clamp(32px, 6vw, 42px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #fff;
+    }
+    .hero-figure.positive { color: #d8fbe3; }
+    .hero-figure.negative { color: #ffd2cd; }
+    .hero-sub {
+      margin-top: 9px;
+      font-size: 12px;
+      color: rgba(247, 249, 245, 0.80);
+    }
+    .hero-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hero-mini-label { font-size: 11px; color: rgba(247, 249, 245, 0.68); }
+    .hero-mini-val { font-size: 15px; font-weight: 700; margin-top: 2px; color: #fff; }
+
+    /* Headings & Panels */
+    .block-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 2px 10px;
+    }
+    .block-head:first-child { margin-top: 0; }
+    .block-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--pine);
+    }
+    .block-head span { font-size: 12px; color: var(--mute); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    /* Metric Grid */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .metric.tint-green { background: var(--green-soft); border-color: #cbe4d5; }
+    .metric.tint-amber { background: var(--amber-soft); border-color: #ecdab6; }
+    .metric.tint-mist { background: var(--mist); border-color: var(--edge); }
+    .metric-label { font-size: 12px; color: var(--mute); }
+    .metric-value {
+      margin-top: 5px;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--pine);
+    }
+    .metric-note { margin-top: 3px; font-size: 11px; color: var(--mute); line-height: 1.4; }
+
+    /* Decision box */
+    .decision {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #ead8b5;
+      background: var(--amber-soft);
+      color: #7c5218;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .decision.positive { background: var(--green-soft); border-color: #c8e3d2; color: #1f5c41; }
+    .decision.negative { background: var(--red-soft); border-color: #ecc9c4; color: #8c342c; }
+    .decision strong { font-weight: 700; }
+
+    /* Contribution Bar Chart */
+    .chart-list { display: grid; gap: 11px; }
+    .chart-row { display: grid; gap: 5px; }
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .chart-name { font-weight: 650; color: var(--ink); }
+    .chart-tag {
+      font-size: 11px;
+      color: var(--mute);
+      background: var(--mist);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 500;
+    }
+    .chart-track { height: 8px; background: var(--mist); border-radius: 999px; overflow: hidden; }
+    .chart-fill { height: 100%; border-radius: 999px; background: var(--leaf); transition: width .2s ease; }
+    .chart-fill.negative { background: var(--red); }
+
+    /* Form Fields */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+    .field { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .input-wrap { position: relative; }
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 11px;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      background: #fcfdfb;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .field input:focus { border-color: var(--leaf); background: #fff; }
+    .input-wrap[data-unit]:not([data-unit=""]) input { padding-right: 40px; }
+    .input-wrap[data-unit]:not([data-unit=""])::after {
+      content: attr(data-unit);
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11.5px;
+      color: var(--mute);
+      pointer-events: none;
+    }
+
+    /* Sub-summary cards */
+    .sub-strip {
+      margin-top: 12px;
+      padding: 12px 13px;
+      background: var(--mist);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--ink);
+      display: grid;
+      gap: 5px;
+    }
+    .sub-row { display: flex; justify-content: space-between; gap: 8px; }
+    .sub-row.total {
+      padding-top: 6px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--edge);
+      font-weight: 700;
+      color: var(--pine);
+    }
+
+    /* SKU Cards */
+    .sku-list { display: grid; gap: 12px; }
+    .sku-card {
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .sku-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--edge-soft);
+    }
+    .sku-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sku-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--leaf-soft);
+      color: var(--pine);
+      font-size: 12px;
+      font-weight: 750;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .sku-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--pine);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sku-actions { display: flex; gap: 6px; flex: none; }
+    .text-btn {
+      border: 0;
+      background: transparent;
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--mute);
+    }
+    .text-btn:hover { background: var(--mist); color: var(--pine); }
+    .text-btn.danger { color: var(--red); }
+    .text-btn.danger:hover { background: var(--red-soft); }
+
+    .sku-result {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px dashed var(--edge);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .sku-stock-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--mist);
+      font-size: 11.5px;
+      color: var(--mute);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .sku-stock-bar strong { color: var(--pine); }
+    .mini-label { font-size: 10.5px; color: var(--mute); }
+    .mini-val { font-size: 13.5px; font-weight: 750; margin-top: 3px; color: var(--pine); }
+    .mini-val.neg { color: var(--red); }
+
+    .add-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      border: 1px dashed var(--leaf);
+      border-radius: 14px;
+      background: #f4f9f5;
+      color: var(--pine);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .add-btn:hover { background: var(--leaf-soft); }
+
+    /* Stress Sliders */
+    .slider-group { display: grid; gap: 13px; }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+    .slider-item output { font-weight: 750; color: var(--pine); }
+    input[type="range"] { width: 100%; accent-color: var(--leaf); height: 6px; cursor: pointer; }
+    .stress-result {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      background: var(--mist);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Scenarios & Compare Table */
+    .scenario-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .scenario-bar input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .scenario-list { display: grid; gap: 8px; }
+    .scenario-item {
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fcfdfb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .scenario-meta { min-width: 0; }
+    .scenario-name { font-weight: 700; font-size: 13.5px; color: var(--pine); }
+    .scenario-stats { font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+
+    .compare-wrap {
+      margin-top: 12px;
+      overflow-x: auto;
+      border: 1px solid var(--edge-soft);
+      border-radius: 11px;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .compare-table th, .compare-table td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--edge-soft);
+    }
+    .compare-table th:first-child, .compare-table td:first-child { text-align: left; font-weight: 650; }
+    .compare-table th { background: var(--mist); color: var(--mute); font-weight: 600; }
+    .compare-table tr:last-child td { border-bottom: 0; }
+    .compare-table tr.is-current td { background: #f4faf6; }
+
+    /* Tools */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .tool-btn {
+      padding: 11px 10px;
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--pine);
+      font-size: 12.5px;
+      font-weight: 650;
+      text-align: center;
+    }
+    .tool-btn.accent { background: var(--pine); color: #fff; border-color: var(--pine); }
+    .tool-btn:hover { opacity: .92; border-color: var(--leaf); }
+
+    /* Share Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(16, 30, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      background: var(--paper);
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--edge);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--pine);
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .modal-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--edge);
+    }
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--edge);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .tip { margin-top: 10px; font-size: 11.5px; color: var(--mute); line-height: 1.6; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--pine-deep);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      z-index: 90;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(250, 250, 246, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--edge);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-btn {
+      border: 0;
+      background: transparent;
+      color: var(--mute);
+      padding: 5px 4px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .bottom-btn.active { color: var(--pine); font-weight: 750; }
+    .bottom-icon { font-size: 17px; line-height: 1.1; }
+
+    .hidden-mobile { display: none; }
+
+    @media (min-width: 920px) {
+      .mobile-tabs, .bottom-nav { display: none !important; }
+      .hidden-mobile { display: block !important; }
+      .workspace {
+        grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
+        gap: 24px;
+        padding: 18px 20px 48px;
+      }
+      .col-right { order: 0; position: sticky; top: 72px; }
+      .topbar-inner, .preset-strip { padding-left: 20px; padding-right: 20px; }
+      .toast { bottom: 28px; }
+    }
+
+    @media (max-width: 440px) {
+      .sku-result { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .hero-bar { grid-template-columns: 1fr 1fr; }
+      .topbar-actions .hide-xs { display: none; }
+    }
+
+    @media print {
+      .topbar-actions, .preset-strip, .mobile-tabs, .bottom-nav, .add-btn, .sku-actions, .scenario-bar, .tool-grid { display: none !important; }
+      .hidden-mobile { display: block !important; }
+      .workspace { display: block; padding: 0; }
+      .ledger-hero { color: #111; background: #f4f6f4; border: 1px solid #999; }
+      .hero-figure, .hero-mini-val, .hero-sub, .ledger-label, .hero-mini-label { color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-logo" id="brandLogoImg" src="./logo.png" alt="环星茶物 Logo">
+        <div class="brand-text">
+          <div class="brand-name">环星茶物 · 经营计算器</div>
+          <div class="brand-sub">多 SKU 利润 · 安全边际 · 复购 · 首批备货 · 现金占用</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="sharePosterBtn" type="button">生成长图</button>
+        <button class="btn-ghost hide-xs" id="copyReportBtn" type="button">复制简报</button>
+        <button class="btn-primary hide-xs" id="exportCsvBtn" type="button">导出 Excel</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="preset-strip" aria-label="快捷预设">
+    <span class="preset-label">场景模板：</span>
+    <button class="chip" data-preset="opc" type="button">OPC 一人起步</button>
+    <button class="chip" data-preset="growth" type="button">团队增长（原版）</button>
+    <button class="chip" data-preset="gift" type="button">节礼定制专案</button>
+    <button class="chip" data-preset="crossborder" type="button">跨境出海试水</button>
+    <button class="chip" data-preset="blank" type="button">清空重算</button>
+  </div>
+
+  <div class="mobile-tabs" role="tablist" aria-label="页面切换">
+    <button class="mobile-tab active" data-tab="overview" role="tab" aria-selected="true" type="button">经营总览</button>
+    <button class="mobile-tab" data-tab="sku" role="tab" aria-selected="false" type="button">SKU 核算</button>
+    <button class="mobile-tab" data-tab="tools" role="tab" aria-selected="false" type="button">压力与方案</button>
+  </div>
+
+  <main class="workspace">
+    <!-- Left Column -->
+    <div class="col-left">
+      <!-- Fixed Costs, Repurchase, Initial Stock & Cash -->
+      <section data-section="overview">
+        <div class="block-head">
+          <h2>固定费用、机会成本与税点</h2>
+          <span>实时自动保存</span>
+        </div>
+        <div class="panel">
+          <div class="field-grid">
+            <div class="field">
+              <label for="fixedCost">月固定费用（房租/软件）</label>
+              <div class="input-wrap" data-unit="元"><input id="fixedCost" data-setting="fixedCost" type="number" inputmode="decimal" min="0"></div>
+            </div>
+            <div class="field">
+              <label for="adSpend">月广告 / 投流 / 寄样费</label>
+              <div class="input-wrap" data-unit="元"><input id="adSpend" data-setting="adSpend" type="number" inputmode="decimal" min="0"></div>
+            </div>
+            <div class="field">
+              <label for="ownerPay">个人时间报酬（机会成本）</label>
+              <div class="input-wrap" data-unit="元"><input id="ownerPay" data-setting="ownerPay" type="number" inputmode="decimal" min="0"></div>
+            </div>
+            <div class="field">
+              <label for="targetProfit">目标月净利润（扣完费用后）</label>
+              <div class="input-wrap" data-unit="元"><input id="targetProfit" data-setting="targetProfit" type="number" inputmode="decimal" min="0"></div>
+            </div>
+            <div class="field">
+              <label for="taxRate">综合税点 / 开票预留</label>
+              <div class="input-wrap" data-unit="%"><input id="taxRate" data-setting="taxRate" type="number" inputmode="decimal" min="0" max="50" step="0.1"></div>
+            </div>
+            <div class="field">
+              <label for="initialStockMonths">首批备货覆盖月数</label>
+              <div class="input-wrap" data-unit="个月"><input id="initialStockMonths" data-setting="initialStockMonths" type="number" inputmode="decimal" min="0" step="0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block-head">
+          <h2>复购与资金账期设置</h2>
+          <span>安全边际与备货现金流</span>
+        </div>
+        <div class="panel">
+          <div class="field-grid">
+            <div class="field">
+              <label for="repeatRate">90 天内复购率假设</label>
+              <div class="input-wrap" data-unit="%"><input id="repeatRate" data-setting="repeatRate" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
+            </div>
+            <div class="field">
+              <label for="repeatTouchCost">复购触达费（每盒/次）</label>
+              <div class="input-wrap" data-unit="元"><input id="repeatTouchCost" data-setting="repeatTouchCost" type="number" inputmode="decimal" min="0" step="0.5"></div>
+            </div>
+            <div class="field">
+              <label for="inventoryDays">库存周转天数（囤货周期）</label>
+              <div class="input-wrap" data-unit="天"><input id="inventoryDays" data-setting="inventoryDays" type="number" inputmode="decimal" min="0"></div>
+            </div>
+            <div class="field">
+              <label for="settlementDays">平台结算 / 客户应收天数</label>
+              <div class="input-wrap" data-unit="天"><input id="settlementDays" data-setting="settlementDays" type="number" inputmode="decimal" min="0"></div>
+            </div>
+            <div class="field wide">
+              <label for="supplierTerms">茶厂 / 包材供应商账期（赊账天数）</label>
+              <div class="input-wrap" data-unit="天"><input id="supplierTerms" data-setting="supplierTerms" type="number" inputmode="decimal" min="0"></div>
+            </div>
+          </div>
+          <div class="sub-strip" id="cashBreakdown"></div>
+          <div class="sub-strip" id="repeatBreakdown"></div>
+        </div>
+      </section>
+
+      <!-- SKU Section -->
+      <section data-section="sku" class="hidden-mobile">
+        <div class="block-head">
+          <h2>SKU 毛利、贡献与首批备货</h2>
+          <span id="skuCount">0 个 SKU</span>
+        </div>
+        <div class="sku-list" id="skuList"></div>
+        <button class="add-btn" id="addSkuBtn" type="button">＋ 新增一个 SKU</button>
+        <p class="tip">填“实际成交价”而非吊牌价；把茶叶原料、分装加工、包材快递售后、渠道扣点与支付费分开核算。判断一个 SKU 值不值得继续放量，看的是“每盒渠道贡献”与“首批备货资金压力”。</p>
+      </section>
+
+      <!-- Stress Test, Scenarios Compare & Exports -->
+      <section data-section="tools" class="hidden-mobile">
+        <div class="block-head">
+          <h2>盈亏敏感性滑块（安全边际压力测试）</h2>
+          <span>实时模拟波动底线</span>
+        </div>
+        <div class="panel">
+          <div class="slider-group">
+            <div class="slider-item">
+              <label for="volStress"><span>销量波动假设</span><output id="volStressVal">100%（按当前）</output></label>
+              <input id="volStress" type="range" min="40" max="150" step="5" value="100">
+            </div>
+            <div class="slider-item">
+              <label for="priceStress"><span>实际成交价波动</span><output id="priceStressVal">0%（不打折）</output></label>
+              <input id="priceStress" type="range" min="-25" max="20" step="1" value="0">
+            </div>
+            <div class="slider-item">
+              <label for="adStress"><span>月广告 / 投流波动</span><output id="adStressVal">0%（不变）</output></label>
+              <input id="adStress" type="range" min="-50" max="100" step="10" value="0">
+            </div>
+          </div>
+          <div class="stress-result" id="stressResult"></div>
+        </div>
+
+        <div class="block-head">
+          <h2>多方案保存与横向对比</h2>
+          <span>最多保存 12 个方案</span>
+        </div>
+        <div class="panel">
+          <div class="scenario-bar">
+            <input id="scenarioNameInput" type="text" placeholder="方案名，如：春茶试卖 / 提价10% / 砍低毛利">
+            <button class="btn-primary" id="saveScenarioBtn" type="button">保存当前</button>
+          </div>
+          <div class="scenario-list" id="scenarioList"></div>
+          <div class="compare-wrap" id="compareWrap" style="display:none"></div>
+        </div>
+
+        <div class="block-head">
+          <h2>导出与分享</h2>
+          <span>Excel · 长图 · 微信简报 · 备份</span>
+        </div>
+        <div class="panel">
+          <div class="tool-grid">
+            <button class="tool-btn accent" id="sharePosterBtn2" type="button">生成经营测算长图（PNG）</button>
+            <button class="tool-btn" id="exportCsvBtn2" type="button">导出 Excel 表格（CSV）</button>
+            <button class="tool-btn" id="copyReportBtn2" type="button">复制文字简报（发微信）</button>
+            <button class="tool-btn" id="exportJsonBtn" type="button">导出数据备份（JSON）</button>
+            <button class="tool-btn" id="importJsonBtn" type="button">恢复数据备份（JSON）</button>
+            <button class="tool-btn" id="printBtn" type="button">打印 / 存为 PDF</button>
+          </div>
+          <input id="importFileInput" type="file" accept=".json,application/json" style="display:none">
+          <p class="tip">数据默认实时保存在本机；导出 JSON 可在不同手机/电脑间同步。在手机浏览器点击“添加到主屏幕”可全屏离线使用。</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Live Tea Ledger -->
+    <aside class="col-right" data-section="overview">
+      <div class="ledger-hero">
+        <div class="ledger-head">
+          <div class="ledger-label">本月预计经营利润（扣固定费、投流与税费）</div>
+          <div class="status-pill" id="statusPill"><span class="dot"></span><span id="heroStatus">待录入</span></div>
+        </div>
+        <div class="hero-figure" id="heroProfit">—</div>
+        <div class="hero-sub" id="heroSub">按各 SKU 实际销量加权汇总</div>
+        <div class="hero-bar">
+          <div>
+            <div class="hero-mini-label">安全边际率</div>
+            <div class="hero-mini-val" id="heroSafety">—</div>
+          </div>
+          <div>
+            <div class="hero-mini-label">扣个人报酬后净结余</div>
+            <div class="hero-mini-val" id="heroAfterOwner">—</div>
+          </div>
+          <div>
+            <div class="hero-mini-label">含复购 90 天利润</div>
+            <div class="hero-mini-val" id="heroWithRepeat">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block-head">
+        <h2>关键经营指标</h2>
+        <span id="ledgerBadge">实时联动</span>
+      </div>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-label">月总销售额</div>
+          <div class="metric-value" id="salesMetric">—</div>
+          <div class="metric-note" id="salesNote">所有有效 SKU 合计</div>
+        </div>
+        <div class="metric tint-mist">
+          <div class="metric-label">综合产品毛利率</div>
+          <div class="metric-value" id="grossRateMetric">—</div>
+          <div class="metric-note">成交价减茶叶/加工成本</div>
+        </div>
+        <div class="metric tint-green">
+          <div class="metric-label">加权渠道贡献率</div>
+          <div class="metric-value" id="contributionRateMetric">—</div>
+          <div class="metric-note">已扣包材物流、费率、税点</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">盈亏平衡销售额</div>
+          <div class="metric-value" id="breakEvenMetric">—</div>
+          <div class="metric-note" id="breakEvenNote">覆盖固定费用与投流</div>
+        </div>
+        <div class="metric tint-amber">
+          <div class="metric-label">目标利润销售额</div>
+          <div class="metric-value" id="targetMetric">—</div>
+          <div class="metric-note" id="targetNote">含目标月净利润</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">流动资金占用估算</div>
+          <div class="metric-value" id="cashMetric">—</div>
+          <div class="metric-note">囤货 + 应收 − 供应商账期</div>
+        </div>
+        <div class="metric tint-mist">
+          <div class="metric-label">首批成品备货货值</div>
+          <div class="metric-value" id="initialStockMetric">—</div>
+          <div class="metric-note" id="initialStockNote">仅算茶叶与加工进货成本</div>
+        </div>
+        <div class="metric tint-amber">
+          <div class="metric-label">启动安全资金池</div>
+          <div class="metric-value" id="launchFundMetric">—</div>
+          <div class="metric-note">首批备货 + 1个月固定与投流</div>
+        </div>
+      </div>
+
+      <div class="decision" id="decisionBox">先到“SKU 核算”录入产品和渠道数据。</div>
+
+      <div class="block-head">
+        <h2>SKU 贡献排行与占比</h2>
+        <span>识别利润主力与拖累项</span>
+      </div>
+      <div class="panel">
+        <div class="chart-list" id="contributionChart"></div>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button class="bottom-btn active" data-tab="overview" type="button"><span class="bottom-icon">◈</span><span>经营总览</span></button>
+    <button class="bottom-btn" data-tab="sku" type="button"><span class="bottom-icon">▦</span><span>SKU 核算</span></button>
+    <button class="bottom-btn" data-tab="tools" type="button"><span class="bottom-icon">◎</span><span>压力与方案</span></button>
+  </nav>
+
+  <!-- Share Poster Modal -->
+  <div class="modal-mask" id="posterModal" role="dialog" aria-modal="true" aria-label="经营测算长图">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>经营测算长图（长按图片保存或点击下载）</span>
+        <button class="text-btn" id="closePosterBtn" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <img id="posterPreview" alt="环星茶物经营测算长图">
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" id="closePosterBtn2" type="button">关闭</button>
+        <button class="btn-primary" id="downloadPosterBtn" type="button">保存 PNG 图片</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'huanxing-tea-calculator-v2';
+    const SCENARIOS_KEY = 'huanxing-tea-scenarios-v2';
+
+    const PRESETS = {
+      opc: {
+        label: 'OPC 一人起步',
+        settings: {
+          fixedCost: 3000, adSpend: 2000, ownerPay: 8000, targetProfit: 15000,
+          taxRate: 1, initialStockMonths: 1.5, repeatRate: 25, repeatTouchCost: 4,
+          inventoryDays: 45, settlementDays: 7, supplierTerms: 15
+        },
+        skus: [
+          { id: 'lj-box', name: '明前龙井礼盒（100g）', channel: '私域微信', volume: 80, price: 228, teaCost: 78, fulfilment: 18, channelRate: 0.006, otherVariable: 4 },
+          { id: 'daily-bag', name: '日常口粮茶（75g）', channel: '小红书/电商', volume: 180, price: 89, teaCost: 28, fulfilment: 10, channelRate: 0.08, otherVariable: 2 },
+          { id: 'corp-gift', name: '企业定制伴手礼', channel: '团购定制', volume: 100, price: 128, teaCost: 44, fulfilment: 12, channelRate: 0.02, otherVariable: 3 }
+        ]
+      },
+      growth: {
+        label: '团队增长（原版）',
+        settings: {
+          fixedCost: 260000, adSpend: 30000, ownerPay: 0, targetProfit: 100000,
+          taxRate: 0, initialStockMonths: 1.5, repeatRate: 20, repeatTouchCost: 5,
+          inventoryDays: 45, settlementDays: 15, supplierTerms: 30
+        },
+        skus: [
+          { id: 'gift', name: '高端礼盒', channel: '私域', volume: 500, price: 299, teaCost: 105, fulfilment: 18, channelRate: 0.03, otherVariable: 5 },
+          { id: 'daily', name: '日常口粮茶', channel: '电商', volume: 1800, price: 99, teaCost: 35, fulfilment: 12, channelRate: 0.12, otherVariable: 3 },
+          { id: 'group', name: '企业团购', channel: '团购', volume: 1200, price: 78, teaCost: 28, fulfilment: 8, channelRate: 0.05, otherVariable: 2 }
+        ]
+      },
+      gift: {
+        label: '节礼定制专案',
+        settings: {
+          fixedCost: 5000, adSpend: 3000, ownerPay: 10000, targetProfit: 30000,
+          taxRate: 3, initialStockMonths: 1, repeatRate: 30, repeatTouchCost: 6,
+          inventoryDays: 30, settlementDays: 30, supplierTerms: 15
+        },
+        skus: [
+          { id: 'mid-gift', name: '中秋/年节定制礼盒', channel: '企业直客', volume: 300, price: 198, teaCost: 68, fulfilment: 22, channelRate: 0.02, otherVariable: 5 },
+          { id: 'design-fee', name: '礼盒结构与视觉设计', channel: '设计服务', volume: 2, price: 8000, teaCost: 1200, fulfilment: 300, channelRate: 0.01, otherVariable: 0 }
+        ]
+      },
+      crossborder: {
+        label: '跨境出海试水',
+        settings: {
+          fixedCost: 1500, adSpend: 6000, ownerPay: 8000, targetProfit: 12000,
+          taxRate: 4, initialStockMonths: 1.5, repeatRate: 20, repeatTouchCost: 10,
+          inventoryDays: 45, settlementDays: 14, supplierTerms: 0
+        },
+        skus: [
+          { id: 'sg-duo', name: '双袋装（2×70g·折人民币）', channel: '新加坡独立站', volume: 100, price: 259, teaCost: 56, fulfilment: 87, channelRate: 0.07, otherVariable: 10 },
+          { id: 'sg-ws', name: '海外茶店整箱供货（50袋）', channel: '新加坡批发', volume: 5, price: 3240, teaCost: 1400, fulfilment: 690, channelRate: 0.03, otherVariable: 65 }
+        ]
+      },
+      blank: {
+        label: '清空重算',
+        settings: {
+          fixedCost: 0, adSpend: 0, ownerPay: 0, targetProfit: 0,
+          taxRate: 0, initialStockMonths: 1, repeatRate: 0, repeatTouchCost: 0,
+          inventoryDays: 30, settlementDays: 7, supplierTerms: 0
+        },
+        skus: [
+          { id: 'sku-init', name: '主推单品', channel: '私域微信', volume: 50, price: 128, teaCost: 40, fulfilment: 12, channelRate: 0.01, otherVariable: 0 }
+        ]
+      }
+    };
+
+    function deepCopy(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function num(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>'"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[ch]));
+    }
+    function fmtMoney(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+      return (v < 0 ? '−' : '') + '¥' + Math.round(Math.abs(v)).toLocaleString('zh-CN');
+    }
+    function fmtRate(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+      return (v * 100).toFixed(1) + '%';
+    }
+    function fmtInt(v) {
+      if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+      return Math.round(v).toLocaleString('zh-CN');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('huanxing-tea-calculator-v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.skus)) {
+            return {
+              preset: parsed.preset || 'custom',
+              settings: { ...PRESETS.opc.settings, ...parsed.settings },
+              skus: parsed.skus
+            };
+          }
+        }
+      } catch (e) {}
+      return { preset: 'opc', settings: deepCopy(PRESETS.opc.settings), skus: deepCopy(PRESETS.opc.skus) };
+    }
+
+    function loadScenarios() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SCENARIOS_KEY));
+        if (Array.isArray(raw)) return raw;
+      } catch (e) {}
+      return [];
+    }
+
+    let state = loadState();
+    let scenarios = loadScenarios();
+    let stress = { volPct: 100, priceDelta: 0, adDelta: 0 };
+    let toastTimer = null;
+    let lastPosterUrl = '';
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function saveScenarios() { try { localStorage.setItem(SCENARIOS_KEY, JSON.stringify(scenarios)); } catch (e) {} }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* Core Calculation Engine (Mirrored identically in Miniprogram utils/calc.js) */
+    function calcSku(sku, taxRatePct = 0, volFactor = 1, priceFactor = 1, stockMonths = 1.5) {
+      const volume = Math.max(0, num(sku.volume) * volFactor);
+      const price = Math.max(0, num(sku.price) * priceFactor);
+      const teaCost = Math.max(0, num(sku.teaCost));
+      const fulfilment = Math.max(0, num(sku.fulfilment));
+      const other = Math.max(0, num(sku.otherVariable));
+      const rate = Math.max(0, num(sku.channelRate));
+      const taxRate = Math.max(0, num(taxRatePct)) / 100;
+
+      const sales = volume * price;
+      const gross = volume * (price - teaCost);
+      const unitContribution = price - teaCost - fulfilment - price * rate - price * taxRate - other;
+      const contribution = volume * unitContribution;
+
+      const initialStockUnits = Math.ceil(volume * Math.max(0, num(stockMonths)));
+      const initialStockCost = initialStockUnits * teaCost;
+
+      return {
+        id: sku.id,
+        name: sku.name || '未命名 SKU',
+        channel: sku.channel || '未填渠道',
+        volume,
+        price,
+        teaCost,
+        sales,
+        gross,
+        productCostTotal: volume * teaCost,
+        directCostTotal: volume * (teaCost + fulfilment),
+        unitContribution,
+        contribution,
+        initialStockUnits,
+        initialStockCost,
+        grossRate: price > 0 ? (price - teaCost) / price : null,
+        contributionRate: sales > 0 ? contribution / sales : null
+      };
+    }
+
+    function calcSummary(currentState, volFactor = 1, priceFactor = 1, adFactor = 1) {
+      const s = currentState.settings;
+      const taxPct = num(s.taxRate);
+      const stockMonths = num(s.initialStockMonths);
+      const activeSkus = currentState.skus.filter(k => String(k.name || '').trim() && num(k.volume) > 0 && num(k.price) > 0);
+      const rows = activeSkus.map(k => calcSku(k, taxPct, volFactor, priceFactor, stockMonths));
+
+      const totalUnits = rows.reduce((a, r) => a + r.volume, 0);
+      const sales = rows.reduce((a, r) => a + r.sales, 0);
+      const gross = rows.reduce((a, r) => a + r.gross, 0);
+      const contribution = rows.reduce((a, r) => a + r.contribution, 0);
+      const productCostTotal = rows.reduce((a, r) => a + r.productCostTotal, 0);
+      const directCostTotal = rows.reduce((a, r) => a + r.directCostTotal, 0);
+      const initialStockUnits = rows.reduce((a, r) => a + r.initialStockUnits, 0);
+      const initialStockCost = rows.reduce((a, r) => a + r.initialStockCost, 0);
+
+      const adSpend = Math.max(0, num(s.adSpend) * adFactor);
+      const fixed = num(s.fixedCost) + adSpend;
+      const ownerPay = num(s.ownerPay);
+      const targetProfit = num(s.targetProfit);
+      const contributionRate = sales > 0 ? contribution / sales : null;
+      const grossRate = sales > 0 ? gross / sales : null;
+
+      const breakEven = contributionRate && contributionRate > 0 ? fixed / contributionRate : null;
+      const breakEvenWithOwner = contributionRate && contributionRate > 0 ? (fixed + ownerPay) / contributionRate : null;
+      const targetSales = contributionRate && contributionRate > 0 ? (fixed + ownerPay + targetProfit) / contributionRate : null;
+      const safety = sales > 0 && breakEven !== null ? (sales - breakEven) / sales : null;
+
+      // Refined Cash Occupancy:
+      // Inventory tied up only in tea/processing cost; Receivables tied up in product + fulfilment direct cash out; minus Supplier terms on product cost.
+      const invCash = productCostTotal * (num(s.inventoryDays) / 30);
+      const recCash = directCostTotal * (num(s.settlementDays) / 30);
+      const supCredit = productCostTotal * (num(s.supplierTerms) / 30);
+      const cashOccupancy = Math.max(0, invCash + recCash - supCredit);
+
+      // Initial Launch Safety Fund = Initial Stock Cost + 1 month fixed & ad spend
+      const launchFund = initialStockCost + fixed;
+
+      // Repurchase impact (within 90 days): repeatRate% of units re-purchase once without adSpend, paying repeatTouchCost/unit
+      const repeatRatio = Math.max(0, Math.min(100, num(s.repeatRate))) / 100;
+      const repeatTouch = Math.max(0, num(s.repeatTouchCost));
+      const repeatUnits = totalUnits * repeatRatio;
+      const repeatSales = sales * repeatRatio;
+      const repeatProfit = contribution * repeatRatio - repeatUnits * repeatTouch;
+
+      const profit = contribution - fixed;
+      const profitAfterOwner = profit - ownerPay;
+      const profitWithRepeat = profit + repeatProfit;
+
+      return {
+        rows,
+        activeCount: rows.length,
+        totalUnits,
+        sales,
+        gross,
+        contribution,
+        fixed,
+        adSpend,
+        ownerPay,
+        grossRate,
+        contributionRate,
+        breakEven,
+        breakEvenWithOwner,
+        targetSales,
+        safety,
+        invCash,
+        recCash,
+        supCredit,
+        cashOccupancy,
+        initialStockUnits,
+        initialStockCost,
+        launchFund,
+        repeatRatio,
+        repeatUnits,
+        repeatSales,
+        repeatProfit,
+        profit,
+        profitAfterOwner,
+        profitWithRepeat
+      };
+    }
+
+    function renderSettings() {
+      Object.entries(state.settings).forEach(([k, v]) => {
+        const el = document.querySelector(`[data-setting="${k}"]`);
+        if (el && document.activeElement !== el) el.value = v;
+      });
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.preset === state.preset);
+      });
+    }
+
+    function renderOverview() {
+      const m = calcSummary(state);
+      const valid = m.activeCount > 0;
+
+      const heroProfit = document.getElementById('heroProfit');
+      heroProfit.textContent = fmtMoney(valid ? m.profit : null);
+      heroProfit.className = 'hero-figure ' + (valid ? (m.profit >= 0 ? 'positive' : 'negative') : '');
+
+      const statusPill = document.getElementById('statusPill');
+      const heroStatus = document.getElementById('heroStatus');
+      if (!valid) {
+        statusPill.className = 'status-pill';
+        heroStatus.textContent = '待录入 SKU';
+      } else if (m.contributionRate <= 0) {
+        statusPill.className = 'status-pill negative';
+        heroStatus.textContent = '贡献率不为正';
+      } else if (m.profitAfterOwner >= 0) {
+        statusPill.className = 'status-pill positive';
+        heroStatus.textContent = m.ownerPay > 0 ? '已覆盖成本与报酬' : '已过盈亏平衡';
+      } else if (m.profit >= 0) {
+        statusPill.className = 'status-pill';
+        heroStatus.textContent = '账面盈利 · 未覆盖报酬';
+      } else {
+        statusPill.className = 'status-pill negative';
+        heroStatus.textContent = '尚未过盈亏平衡';
+      }
+
+      document.getElementById('heroSub').textContent = valid
+        ? `${m.activeCount} 个 SKU · 共 ${fmtInt(m.totalUnits)} 盒 · 毛利率 ${fmtRate(m.grossRate)} · 贡献率 ${fmtRate(m.contributionRate)}`
+        : '按各 SKU 销量加权汇总，避免用平均毛利率掩盖结构风险。';
+
+      document.getElementById('heroSafety').textContent = valid && m.safety !== null ? fmtRate(m.safety) : '—';
+      document.getElementById('heroAfterOwner').textContent = valid ? fmtMoney(m.profitAfterOwner) : '—';
+      document.getElementById('heroWithRepeat').textContent = valid ? fmtMoney(m.profitWithRepeat) : '—';
+
+      document.getElementById('skuCount').textContent = `${state.skus.length} 个 SKU`;
+      document.getElementById('salesMetric').textContent = fmtMoney(valid ? m.sales : null);
+      document.getElementById('salesNote').textContent = valid ? `共 ${fmtInt(m.totalUnits)} 盒` : '所有有效 SKU 合计';
+      document.getElementById('grossRateMetric').textContent = fmtRate(valid ? m.grossRate : null);
+      document.getElementById('contributionRateMetric').textContent = fmtRate(valid ? m.contributionRate : null);
+      document.getElementById('breakEvenMetric').textContent = fmtMoney(valid ? m.breakEven : null);
+      document.getElementById('breakEvenNote').textContent = m.ownerPay > 0 && valid && m.breakEvenWithOwner !== null
+        ? `含个人报酬需 ${fmtMoney(m.breakEvenWithOwner)}`
+        : '覆盖固定费用与投流';
+      document.getElementById('targetMetric').textContent = fmtMoney(valid ? m.targetSales : null);
+      document.getElementById('targetNote').textContent = m.ownerPay > 0
+        ? '含固定费 + 个人报酬 + 目标净利'
+        : '达到目标月利润所需销售额';
+      document.getElementById('cashMetric').textContent = fmtMoney(valid ? m.cashOccupancy : null);
+      document.getElementById('initialStockMetric').textContent = fmtMoney(valid ? m.initialStockCost : null);
+      document.getElementById('initialStockNote').textContent = valid
+        ? `按 ${num(state.settings.initialStockMonths)} 个月备货 · 共 ${fmtInt(m.initialStockUnits)} 盒`
+        : '仅算茶叶与加工进货成本';
+      document.getElementById('launchFundMetric').textContent = fmtMoney(valid ? m.launchFund : null);
+
+      document.getElementById('cashBreakdown').innerHTML = `
+        <div class="sub-row"><span>库存囤货占压（仅茶叶/加工成本）</span><span>${fmtMoney(m.invCash)}</span></div>
+        <div class="sub-row"><span>结算/应收在途占压（产品+履约成本）</span><span>${fmtMoney(m.recCash)}</span></div>
+        <div class="sub-row"><span>供应商账期抵减（茶叶/加工成本）</span><span>−${fmtMoney(m.supCredit)}</span></div>
+        <div class="sub-row total"><span>净流动资金占用估算</span><span>${fmtMoney(m.cashOccupancy)}</span></div>
+      `;
+
+      document.getElementById('repeatBreakdown').innerHTML = `
+        <div class="sub-row"><span>90 天复购增量销售额（按 ${num(state.settings.repeatRate)}% 复购）</span><span>${fmtMoney(m.repeatSales)}</span></div>
+        <div class="sub-row"><span>复购净增量利润（免首单投流，扣触达费）</span><span>${fmtMoney(m.repeatProfit)}</span></div>
+        <div class="sub-row total"><span>首月 + 复购合计利润贡献</span><span>${fmtMoney(m.profitWithRepeat)}</span></div>
+      `;
+
+      const box = document.getElementById('decisionBox');
+      if (!valid) {
+        box.className = 'decision';
+        box.innerHTML = '请先在 <strong>SKU 核算</strong> 中录入至少 1 个销量和价格大于 0 的产品。';
+      } else if (m.contributionRate <= 0) {
+        box.className = 'decision negative';
+        box.innerHTML = '<strong>警告：</strong>汇总渠道贡献率不为正，卖得越多亏得越多。请立刻检查成交价、包材物流与渠道费率。';
+      } else {
+        const sorted = [...m.rows].sort((a, b) => a.contributionRate - b.contributionRate);
+        const weakest = sorted[0];
+        const strongest = sorted[sorted.length - 1];
+        if (m.profit >= 0) {
+          box.className = 'decision positive';
+          const safetyStr = m.safety !== null ? `安全边际 <strong>${fmtRate(m.safety)}</strong>（销量最多可承受下跌 ${fmtRate(Math.max(0, m.safety))} 不亏）` : '';
+          const ownerNote = m.ownerPay > 0 && m.profitAfterOwner < 0
+            ? `；但尚未完全覆盖 ¥${fmtInt(m.ownerPay)} 个人时间报酬（差 ${fmtMoney(-m.profitAfterOwner)}）`
+            : '';
+          box.innerHTML = `<strong>经营正向：</strong>高于保本线 ${fmtMoney(m.sales - m.breakEven)}，${safetyStr}${ownerNote}。利润主力为「${escapeHtml(strongest.name)}」（贡献率 ${fmtRate(strongest.contributionRate)}）；首批启动建议预留约 <strong>${fmtMoney(m.launchFund)}</strong>（含备货与首月开支）。`;
+        } else {
+          box.className = 'decision negative';
+          box.innerHTML = `<strong>未达保本线：</strong>距离盈亏平衡还差 <strong>${fmtMoney(m.breakEven - m.sales)}</strong>。优先核查贡献率最低的「${escapeHtml(weakest.name)}」（单盒留利 ${fmtMoney(weakest.unitContribution)}，贡献率 ${fmtRate(weakest.contributionRate)}），尝试提价、压降包材物流或提高私域复购占比。`;
+        }
+      }
+
+      const chart = document.getElementById('contributionChart');
+      if (!valid) {
+        chart.innerHTML = '<div style="color:var(--mute);font-size:12.5px;text-align:center;padding:8px 0;">录入有效 SKU 后将自动展示各单品利润贡献排行。</div>';
+      } else {
+        const maxAbs = Math.max(...m.rows.map(r => Math.abs(r.contribution)), 1);
+        const totalPos = m.rows.reduce((a, r) => a + Math.max(0, r.contribution), 0);
+        const ranked = [...m.rows].sort((a, b) => b.contribution - a.contribution);
+        chart.innerHTML = ranked.map(r => {
+          const width = Math.max(3, Math.round(Math.abs(r.contribution) / maxAbs * 100));
+          const share = totalPos > 0 && r.contribution > 0 ? `占 ${(r.contribution / totalPos * 100).toFixed(0)}%` : (r.contribution < 0 ? '负贡献' : '0%');
+          return `<div class="chart-row">
+            <div class="chart-meta">
+              <div><span class="chart-name">${escapeHtml(r.name)}</span><span class="chart-tag">${escapeHtml(r.channel)}</span></div>
+              <div style="font-weight:700;color:${r.contribution < 0 ? 'var(--red)' : 'var(--pine)'}">${fmtMoney(r.contribution)} <span style="font-weight:400;color:var(--mute);font-size:11px;">(${share} · 贡献率${fmtRate(r.contributionRate)})</span></div>
+            </div>
+            <div class="chart-track"><div class="chart-fill ${r.contribution < 0 ? 'negative' : ''}" style="width:${width}%"></div></div>
+          </div>`;
+        }).join('');
+      }
+
+      renderSettings();
+      renderStress();
+      renderScenarios();
+    }
+
+    function renderStress() {
+      const vf = stress.volPct / 100;
+      const pf = 1 + stress.priceDelta / 100;
+      const af = 1 + stress.adDelta / 100;
+      document.getElementById('volStressVal').textContent = `${stress.volPct}%${stress.volPct === 100 ? '（当前）' : ''}`;
+      document.getElementById('priceStressVal').textContent = `${stress.priceDelta > 0 ? '+' : ''}${stress.priceDelta}%${stress.priceDelta === 0 ? '（原价）' : ''}`;
+      document.getElementById('adStressVal').textContent = `${stress.adDelta > 0 ? '+' : ''}${stress.adDelta}%${stress.adDelta === 0 ? '（不变）' : ''}`;
+      const base = calcSummary(state, 1, 1, 1);
+      const sim = calcSummary(state, vf, pf, af);
+      const diff = sim.profit - base.profit;
+      document.getElementById('stressResult').innerHTML = `
+        <div>
+          <div class="mini-label">情景预计月利润</div>
+          <div class="mini-val ${sim.profit < 0 ? 'neg' : ''}" style="font-size:17px">${fmtMoney(sim.activeCount ? sim.profit : null)}</div>
+          <div class="mini-label" style="margin-top:2px">较基准 ${diff >= 0 ? '+' : ''}${fmtMoney(diff)}</div>
+        </div>
+        <div>
+          <div class="mini-label">情景安全边际 / 现金占用</div>
+          <div class="mini-val ${sim.safety !== null && sim.safety < 0 ? 'neg' : ''}" style="font-size:15px">${sim.safety !== null ? fmtRate(sim.safety) : '—'} · ${fmtMoney(sim.cashOccupancy)}</div>
+          <div class="mini-label" style="margin-top:2px">情景销售额 ${fmtMoney(sim.sales)}</div>
+        </div>
+      `;
+    }
+
+    function fieldHtml(label, fieldName, value, unit, type = 'number', step = '1', extra = '') {
+      const val = fieldName === 'channelRate' ? Number((num(value) * 100).toFixed(3)) : value;
+      return `<div class="field ${extra}">
+        <label>${label}</label>
+        <div class="input-wrap" data-unit="${unit}">
+          <input data-field="${fieldName}" type="${type}" ${type === 'number' ? `step="${step}" inputmode="decimal" min="0"` : ''} value="${escapeHtml(val)}">
+        </div>
+      </div>`;
+    }
+
+    function renderSkuList() {
+      const list = document.getElementById('skuList');
+      if (!state.skus.length) {
+        list.innerHTML = '<div class="panel" style="text-align:center;color:var(--mute);">还没有 SKU，点击下方按钮新增一款茶叶或礼盒。</div>';
+        return;
+      }
+      const taxPct = num(state.settings.taxRate);
+      const stockMonths = num(state.settings.initialStockMonths);
+      list.innerHTML = state.skus.map((sku, idx) => {
+        const cm = calcSku(sku, taxPct, 1, 1, stockMonths);
+        return `<article class="sku-card" data-sku-id="${escapeHtml(sku.id)}">
+          <div class="sku-head">
+            <div class="sku-head-left">
+              <div class="sku-badge">${idx + 1}</div>
+              <div class="sku-title">${escapeHtml(sku.name || '未命名 SKU')}</div>
+            </div>
+            <div class="sku-actions">
+              <button class="text-btn" data-action="duplicate" type="button">复制</button>
+              <button class="text-btn danger" data-action="remove" type="button">删除</button>
+            </div>
+          </div>
+          <div class="field-grid">
+            ${fieldHtml('产品名称', 'name', sku.name, '', 'text', '1', 'wide')}
+            ${fieldHtml('销售渠道', 'channel', sku.channel, '', 'text', '1')}
+            ${fieldHtml('预计月销量', 'volume', sku.volume, '盒', 'number', '1')}
+            ${fieldHtml('实际成交价/盒', 'price', sku.price, '元', 'number', '0.1')}
+            ${fieldHtml('茶叶与加工成本', 'teaCost', sku.teaCost, '元', 'number', '0.1')}
+            ${fieldHtml('包材物流售后/盒', 'fulfilment', sku.fulfilment, '元', 'number', '0.1')}
+            ${fieldHtml('渠道与支付费率', 'channelRate', sku.channelRate, '%', 'number', '0.1')}
+            ${fieldHtml('其他变动费/盒', 'otherVariable', sku.otherVariable, '元', 'number', '0.1')}
+          </div>
+          <div class="sku-result">
+            <div><div class="mini-label">产品毛利率</div><div class="mini-val" data-res="grossRate">${fmtRate(cm.grossRate)}</div></div>
+            <div><div class="mini-label">每盒渠道贡献</div><div class="mini-val ${cm.unitContribution < 0 ? 'neg' : ''}" data-res="unitContribution">${fmtMoney(cm.unitContribution)}</div></div>
+            <div><div class="mini-label">渠道贡献率</div><div class="mini-val ${cm.contributionRate !== null && cm.contributionRate < 0 ? 'neg' : ''}" data-res="contributionRate">${fmtRate(cm.contributionRate)}</div></div>
+            <div><div class="mini-label">月贡献总额</div><div class="mini-val ${cm.contribution < 0 ? 'neg' : ''}" data-res="contribution">${fmtMoney(cm.contribution)}</div></div>
+          </div>
+          <div class="sku-stock-bar" data-res="stockBar">
+            <span>首批备货建议（${stockMonths}个月）：<strong>${fmtInt(cm.initialStockUnits)} 盒</strong></span>
+            <span>备货货值：<strong>${fmtMoney(cm.initialStockCost)}</strong></span>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function updateSkuCard(card, sku) {
+      const stockMonths = num(state.settings.initialStockMonths);
+      const cm = calcSku(sku, num(state.settings.taxRate), 1, 1, stockMonths);
+      card.querySelector('.sku-title').textContent = sku.name || '未命名 SKU';
+      const setVal = (key, text, neg = false) => {
+        const el = card.querySelector(`[data-res="${key}"]`);
+        if (el) { el.textContent = text; el.className = 'mini-val' + (neg ? ' neg' : ''); }
+      };
+      setVal('grossRate', fmtRate(cm.grossRate));
+      setVal('unitContribution', fmtMoney(cm.unitContribution), cm.unitContribution < 0);
+      setVal('contributionRate', fmtRate(cm.contributionRate), cm.contributionRate !== null && cm.contributionRate < 0);
+      setVal('contribution', fmtMoney(cm.contribution), cm.contribution < 0);
+      const sb = card.querySelector('[data-res="stockBar"]');
+      if (sb) {
+        sb.innerHTML = `<span>首批备货建议（${stockMonths}个月）：<strong>${fmtInt(cm.initialStockUnits)} 盒</strong></span><span>备货货值：<strong>${fmtMoney(cm.initialStockCost)}</strong></span>`;
+      }
+    }
+
+    function renderScenarios() {
+      const wrap = document.getElementById('scenarioList');
+      const cmp = document.getElementById('compareWrap');
+      if (!scenarios.length) {
+        wrap.innerHTML = '<div style="font-size:12px;color:var(--mute);padding:4px 2px;">暂无存档方案。点击上方“保存当前”，即可将不同定价/销量方案并排横向对比。</div>';
+        cmp.style.display = 'none';
+        return;
+      }
+      wrap.innerHTML = scenarios.map(sc => {
+        const m = calcSummary(sc.data);
+        return `<div class="scenario-item" data-sc-id="${escapeHtml(sc.id)}">
+          <div class="scenario-meta">
+            <div class="scenario-name">${escapeHtml(sc.name)}</div>
+            <div class="scenario-stats">月销 ${fmtMoney(m.sales)} · 利润 ${fmtMoney(m.profit)} · 安全边际 ${m.safety !== null ? fmtRate(m.safety) : '—'}</div>
+          </div>
+          <div class="sku-actions">
+            <button class="text-btn" data-sc-action="load" type="button">载入</button>
+            <button class="text-btn danger" data-sc-action="delete" type="button">删除</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      const cur = calcSummary(state);
+      const rows = [{ name: '当前测算', m: cur, current: true }, ...scenarios.map(s => ({ name: s.name, m: calcSummary(s.data), current: false }))];
+      cmp.style.display = 'block';
+      cmp.innerHTML = `<table class="compare-table">
+        <thead><tr><th>方案名称</th><th>月销售额</th><th>贡献率</th><th>预计月利润</th><th>安全边际</th><th>首批备货</th><th>现金占用</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr class="${r.current ? 'is-current' : ''}">
+            <td>${escapeHtml(r.name)}</td>
+            <td>${fmtMoney(r.m.sales)}</td>
+            <td>${fmtRate(r.m.contributionRate)}</td>
+            <td style="font-weight:700;color:${r.m.profit < 0 ? 'var(--red)' : 'var(--pine)'}">${fmtMoney(r.m.profit)}</td>
+            <td>${r.m.safety !== null ? fmtRate(r.m.safety) : '—'}</td>
+            <td>${fmtMoney(r.m.initialStockCost)}</td>
+            <td>${fmtMoney(r.m.cashOccupancy)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('active', active);
+        if (btn.getAttribute('role') === 'tab') btn.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('[data-section]').forEach(sec => {
+        sec.classList.toggle('hidden-mobile', sec.dataset.section !== tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function buildTextReport() {
+      const m = calcSummary(state);
+      const lines = [
+        '【环星茶物 · 月度经营测算简报】',
+        `月总销售额：${fmtMoney(m.sales)}（共 ${fmtInt(m.totalUnits)} 盒 / ${m.activeCount} 个 SKU）`,
+        `预计经营利润：${fmtMoney(m.profit)}${m.ownerPay > 0 ? `（扣个人报酬后 ${fmtMoney(m.profitAfterOwner)}）` : ''}`,
+        `含 90 天复购总利润：${fmtMoney(m.profitWithRepeat)}（复购率 ${num(state.settings.repeatRate)}%）`,
+        `产品毛利率：${fmtRate(m.grossRate)} ｜ 渠道贡献率：${fmtRate(m.contributionRate)}`,
+        `盈亏平衡额：${fmtMoney(m.breakEven)} ｜ 安全边际：${m.safety !== null ? fmtRate(m.safety) : '—'}`,
+        `目标利润销售额：${fmtMoney(m.targetSales)}`,
+        `首批备货货值：${fmtMoney(m.initialStockCost)}（${fmtInt(m.initialStockUnits)} 盒）｜ 启动安全资金池：${fmtMoney(m.launchFund)}`,
+        `流动资金占用：${fmtMoney(m.cashOccupancy)}（囤货 ${fmtMoney(m.invCash)} + 应收 ${fmtMoney(m.recCash)} − 账期 ${fmtMoney(m.supCredit)}）`,
+        '--- SKU 明细 ---',
+        ...m.rows.map(r => `· ${r.name}（${r.channel}）：${fmtInt(r.volume)}盒 × ¥${r.price}，单盒贡献 ${fmtMoney(r.unitContribution)}（${fmtRate(r.contributionRate)}），月贡献 ${fmtMoney(r.contribution)}`)
+      ];
+      return lines.join('\n');
+    }
+
+    async function copyReport() {
+      const text = buildTextReport();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('已复制经营简报，可直接粘贴到微信');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已复制经营简报');
+      }
+    }
+
+    function exportCsv() {
+      const m = calcSummary(state);
+      const stockMonths = num(state.settings.initialStockMonths);
+      const header = ['SKU名称', '渠道', '月销量(盒)', '成交价(元)', '茶叶加工成本(元)', '包材物流售后(元)', '渠道费率(%)', '其他变动费(元)', '产品毛利率', '单盒渠道贡献(元)', '渠道贡献率', '月销售额(元)', '月贡献总额(元)', `首批备货(${stockMonths}月/盒)`, '首批备货货值(元)'];
+      const rows = state.skus.map(s => {
+        const c = calcSku(s, num(state.settings.taxRate), 1, 1, stockMonths);
+        return [s.name, s.channel, s.volume, s.price, s.teaCost, s.fulfilment, (num(s.channelRate) * 100).toFixed(2) + '%', s.otherVariable, fmtRate(c.grossRate), c.unitContribution.toFixed(2), fmtRate(c.contributionRate), c.sales.toFixed(2), c.contribution.toFixed(2), c.initialStockUnits, c.initialStockCost.toFixed(2)];
+      });
+      const summaryRows = [
+        [],
+        ['经营汇总', '', m.totalUnits, '', '', '', '', '', fmtRate(m.grossRate), '', fmtRate(m.contributionRate), m.sales.toFixed(2), m.contribution.toFixed(2), m.initialStockUnits, m.initialStockCost.toFixed(2)],
+        ['月固定费用', state.settings.fixedCost, '月投流', state.settings.adSpend, '个人报酬', state.settings.ownerPay, '综合税点%', state.settings.taxRate, '90天复购率%', state.settings.repeatRate],
+        ['预计经营利润', m.profit.toFixed(2), '扣报酬结余', m.profitAfterOwner.toFixed(2), '含复购90天利润', m.profitWithRepeat.toFixed(2), '盈亏平衡额', m.breakEven ? m.breakEven.toFixed(2) : '', '安全边际', fmtRate(m.safety), '流动资金占用', m.cashOccupancy.toFixed(2), '启动安全资金池', m.launchFund.toFixed(2)]
+      ];
+      const csv = '\uFEFF' + [header, ...rows, ...summaryRows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `环星茶物经营测算_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已导出 CSV 表格（Excel 可直接打开）');
+    }
+
+    /* Long-Image Share Poster (Pure Offline Canvas 2D) */
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generatePoster() {
+      const m = calcSummary(state);
+      const W = 820;
+      const skuCount = Math.max(1, m.rows.length);
+      const H = 690 + skuCount * 74 + 90;
+      const canvas = document.createElement('canvas');
+      canvas.width = W * 2;
+      canvas.height = H * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      // Background
+      ctx.fillStyle = '#fafaf6';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top Brand Header
+      ctx.fillStyle = '#152b22';
+      ctx.fillRect(0, 0, W, 118);
+      ctx.fillStyle = '#f7f9f5';
+      ctx.font = '600 28px "Noto Serif SC", "Songti SC", Georgia, serif';
+      ctx.fillText('环星茶物 · 月度经营测算账本', 36, 56);
+      ctx.fillStyle = 'rgba(247,249,245,0.75)';
+      ctx.font = '14px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(`生成日期：${new Date().toISOString().slice(0, 10)}   ·   共 ${m.activeCount} 个有效 SKU   ·   总销量 ${fmtInt(m.totalUnits)} 盒`, 36, 88);
+
+      // Hero Profit Card
+      roundRect(ctx, 32, 140, W - 64, 152, 18);
+      ctx.fillStyle = '#1d3a2f';
+      ctx.fill();
+      ctx.fillStyle = 'rgba(247,249,245,0.74)';
+      ctx.font = '14px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('本月预计经营利润（扣固定费、投流与税点）', 58, 174);
+      ctx.fillStyle = m.profit >= 0 ? '#d8fbe3' : '#ffd2cd';
+      ctx.font = '600 46px "Noto Serif SC", Georgia, serif';
+      ctx.fillText(fmtMoney(m.activeCount ? m.profit : null), 58, 228);
+
+      const minis = [
+        ['安全边际率', m.safety !== null ? fmtRate(m.safety) : '—'],
+        ['扣个人报酬后', fmtMoney(m.activeCount ? m.profitAfterOwner : null)],
+        ['含 90 天复购利润', fmtMoney(m.activeCount ? m.profitWithRepeat : null)]
+      ];
+      minis.forEach(([lbl, val], i) => {
+        const mx = 58 + i * 240;
+        ctx.fillStyle = 'rgba(247,249,245,0.68)';
+        ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(lbl, mx, 258);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 17px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(val, mx, 280);
+      });
+
+      // 8 KPI Cards (2 rows × 4 cols)
+      const kpis = [
+        ['月总销售额', fmtMoney(m.sales), '#ffffff'],
+        ['综合产品毛利率', fmtRate(m.grossRate), '#edf1ea'],
+        ['加权渠道贡献率', fmtRate(m.contributionRate), '#eaf5ee'],
+        ['盈亏平衡销售额', fmtMoney(m.breakEven), '#ffffff'],
+        ['目标利润销售额', fmtMoney(m.targetSales), '#fbf4e6'],
+        ['流动资金占用', fmtMoney(m.cashOccupancy), '#ffffff'],
+        ['首批备货货值', fmtMoney(m.initialStockCost), '#edf1ea'],
+        ['启动安全资金池', fmtMoney(m.launchFund), '#fbf4e6']
+      ];
+      const cardW = (W - 64 - 36) / 4;
+      kpis.forEach(([lbl, val, bg], idx) => {
+        const col = idx % 4, row = Math.floor(idx / 4);
+        const cx = 32 + col * (cardW + 12), cy = 312 + row * 94;
+        roundRect(ctx, cx, cy, cardW, 82, 12);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.strokeStyle = '#d3dcd3';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#5d6e66';
+        ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(lbl, cx + 14, cy + 28);
+        ctx.fillStyle = '#152b22';
+        ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(val, cx + 14, cy + 60);
+      });
+
+      // Fixed cost & cash line
+      roundRect(ctx, 32, 514, W - 64, 58, 12);
+      ctx.fillStyle = '#edf1ea';
+      ctx.fill();
+      ctx.fillStyle = '#1a2923';
+      ctx.font = '13px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(`固定费 ${fmtMoney(state.settings.fixedCost)} ｜ 投流 ${fmtMoney(state.settings.adSpend)} ｜ 个人报酬 ${fmtMoney(state.settings.ownerPay)} ｜ 税点 ${num(state.settings.taxRate)}% ｜ 复购率 ${num(state.settings.repeatRate)}%`, 48, 548);
+
+      // SKU Breakdown & Bars
+      ctx.fillStyle = '#152b22';
+      ctx.font = '600 18px "Noto Serif SC", "Songti SC", serif';
+      ctx.fillText('各 SKU 贡献结构排行', 34, 610);
+
+      const ranked = [...m.rows].sort((a, b) => b.contribution - a.contribution);
+      const maxAbs = Math.max(...ranked.map(r => Math.abs(r.contribution)), 1);
+      ranked.forEach((r, i) => {
+        const y = 630 + i * 74;
+        roundRect(ctx, 32, y, W - 64, 64, 12);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#e0e7e0';
+        ctx.stroke();
+
+        ctx.fillStyle = '#152b22';
+        ctx.font = '700 14px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${i + 1}. ${r.name}  [${r.channel}]`, 48, y + 25);
+
+        ctx.fillStyle = '#5d6e66';
+        ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${fmtInt(r.volume)}盒 × ¥${r.price}  ·  毛利率 ${fmtRate(r.grossRate)}  ·  单盒贡献 ${fmtMoney(r.unitContribution)}  ·  首批备货 ${fmtInt(r.initialStockUnits)}盒`, 48, y + 46);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = r.contribution < 0 ? '#9c3d35' : '#152b22';
+        ctx.font = '700 16px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`月贡献 ${fmtMoney(r.contribution)} (${fmtRate(r.contributionRate)})`, W - 48, y + 26);
+        ctx.textAlign = 'left';
+
+        // Mini bar
+        const barX = W - 260, barW = 212;
+        roundRect(ctx, barX, y + 38, barW, 8, 4);
+        ctx.fillStyle = '#edf1ea';
+        ctx.fill();
+        const fillW = Math.max(6, Math.round(Math.abs(r.contribution) / maxAbs * barW));
+        roundRect(ctx, barX, y + 38, fillW, 8, 4);
+        ctx.fillStyle = r.contribution < 0 ? '#9c3d35' : '#365c52';
+        ctx.fill();
+      });
+
+      // Footer
+      ctx.fillStyle = '#7a8a82';
+      ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('环星茶物 CIRCSTAR · 多 SKU 经营计算器（按实际成交口径实时测算）', 34, H - 30);
+
+      lastPosterUrl = canvas.toDataURL('image/png');
+      document.getElementById('posterPreview').src = lastPosterUrl;
+      document.getElementById('posterModal').classList.add('open');
+    }
+
+    function downloadPoster() {
+      if (!lastPosterUrl) return;
+      const a = document.createElement('a');
+      a.href = lastPosterUrl;
+      a.download = `环星茶物经营账本_${new Date().toISOString().slice(0, 10)}.png`;
+      a.click();
+      showToast('长图已保存');
+    }
+
+    /* Bindings */
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.preset;
+      const p = PRESETS[key];
+      if (!p) return;
+      state = { preset: key, settings: deepCopy(p.settings), skus: deepCopy(p.skus) };
+      saveState();
+      renderSkuList();
+      renderOverview();
+      showToast(`已切换至「${p.label}」`);
+    }));
+
+    document.querySelectorAll('[data-setting]').forEach(input => {
+      input.addEventListener('input', e => {
+        state.settings[e.target.dataset.setting] = num(e.target.value);
+        state.preset = 'custom';
+        saveState();
+        renderOverview();
+        if (e.target.dataset.setting === 'taxRate' || e.target.dataset.setting === 'initialStockMonths') {
+          document.querySelectorAll('#skuList .sku-card').forEach(card => {
+            const sku = state.skus.find(x => x.id === card.dataset.skuId);
+            if (sku) updateSkuCard(card, sku);
+          });
+        }
+      });
+    });
+
+    document.getElementById('skuList').addEventListener('input', e => {
+      const input = e.target.closest('[data-field]');
+      if (!input) return;
+      const card = input.closest('[data-sku-id]');
+      const sku = state.skus.find(x => x.id === card.dataset.skuId);
+      if (!sku) return;
+      const field = input.dataset.field;
+      sku[field] = (field === 'name' || field === 'channel') ? input.value : field === 'channelRate' ? num(input.value) / 100 : num(input.value);
+      state.preset = 'custom';
+      saveState();
+      updateSkuCard(card, sku);
+      renderOverview();
+    });
+
+    document.getElementById('skuList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const card = btn.closest('[data-sku-id]');
+      const idx = state.skus.findIndex(x => x.id === card.dataset.skuId);
+      if (idx < 0) return;
+      if (btn.dataset.action === 'remove') {
+        state.skus.splice(idx, 1);
+        showToast('已删除该 SKU');
+      } else if (btn.dataset.action === 'duplicate') {
+        const copy = deepCopy(state.skus[idx]);
+        copy.id = 'sku-' + Date.now();
+        copy.name = (copy.name || '未命名') + ' (副本)';
+        state.skus.splice(idx + 1, 0, copy);
+        showToast('已复制该 SKU');
+      }
+      state.preset = 'custom';
+      saveState();
+      renderSkuList();
+      renderOverview();
+    });
+
+    document.getElementById('addSkuBtn').addEventListener('click', () => {
+      state.skus.push({ id: 'sku-' + Date.now(), name: '', channel: '私域微信', volume: 50, price: 99, teaCost: 30, fulfilment: 10, channelRate: 0.01, otherVariable: 0 });
+      state.preset = 'custom';
+      saveState();
+      renderSkuList();
+      renderOverview();
+      const last = document.querySelector('#skuList .sku-card:last-child input[data-field="name"]');
+      if (last) last.focus();
+    });
+
+    document.getElementById('volStress').addEventListener('input', e => { stress.volPct = num(e.target.value); renderStress(); });
+    document.getElementById('priceStress').addEventListener('input', e => { stress.priceDelta = num(e.target.value); renderStress(); });
+    document.getElementById('adStress').addEventListener('input', e => { stress.adDelta = num(e.target.value); renderStress(); });
+
+    document.getElementById('saveScenarioBtn').addEventListener('click', () => {
+      const input = document.getElementById('scenarioNameInput');
+      const name = input.value.trim() || `方案 ${new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}`;
+      scenarios.unshift({ id: 'sc-' + Date.now(), name, savedAt: Date.now(), data: deepCopy(state) });
+      if (scenarios.length > 12) scenarios.pop();
+      input.value = '';
+      saveScenarios();
+      renderScenarios();
+      showToast(`已保存「${name}」`);
+    });
+
+    document.getElementById('scenarioList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sc-action]');
+      if (!btn) return;
+      const item = btn.closest('[data-sc-id]');
+      const idx = scenarios.findIndex(x => x.id === item.dataset.scId);
+      if (idx < 0) return;
+      if (btn.dataset.scAction === 'load') {
+        state = deepCopy(scenarios[idx].data);
+        saveState();
+        renderSkuList();
+        renderOverview();
+        showToast(`已载入「${scenarios[idx].name}」`);
+      } else {
+        scenarios.splice(idx, 1);
+        saveScenarios();
+        renderScenarios();
+        showToast('已删除方案');
+      }
+    });
+
+    document.getElementById('copyReportBtn').addEventListener('click', copyReport);
+    document.getElementById('copyReportBtn2').addEventListener('click', copyReport);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('exportCsvBtn2').addEventListener('click', exportCsv);
+    document.getElementById('sharePosterBtn').addEventListener('click', generatePoster);
+    document.getElementById('sharePosterBtn2').addEventListener('click', generatePoster);
+    document.getElementById('downloadPosterBtn').addEventListener('click', downloadPoster);
+    document.getElementById('closePosterBtn').addEventListener('click', () => document.getElementById('posterModal').classList.remove('open'));
+    document.getElementById('closePosterBtn2').addEventListener('click', () => document.getElementById('posterModal').classList.remove('open'));
+    document.getElementById('posterModal').addEventListener('click', e => { if (e.target.id === 'posterModal') e.currentTarget.classList.remove('open'); });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state, scenarios }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `环星茶物经营备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已导出 JSON 备份');
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
+    document.getElementById('importFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.state && parsed.state.settings && Array.isArray(parsed.state.skus)) {
+            state = parsed.state;
+            if (Array.isArray(parsed.scenarios)) scenarios = parsed.scenarios;
+            saveState();
+            saveScenarios();
+            renderSkuList();
+            renderOverview();
+            showToast('备份已恢复');
+          } else {
+            showToast('备份文件格式不对');
+          }
+        } catch (err) {
+          showToast('读取备份失败');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Init
+    renderSkuList();
+    renderOverview();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

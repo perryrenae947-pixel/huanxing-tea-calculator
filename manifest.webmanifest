@@ -1,0 +1,19 @@
+{
+  "name": "环星茶物经营计算器",
+  "short_name": "环星算账",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fafaf6",
+  "theme_color": "#152b22",
+  "description": "环星茶物多 SKU 经营利润、盈亏平衡、安全边际与现金占用计算器",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
