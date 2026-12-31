@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#152b22">
+  <meta name="theme-color" id="themeColorMeta" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="环星算账">
   <meta name="description" content="环星茶物多 SKU 经营利润、盈亏平衡、安全边际、复购与首批备货计算器">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -13,97 +13,161 @@
   <link rel="apple-touch-icon" href="./logo.png">
   <title>环星茶物 · 经营计算器</title>
   <style>
-    :root {
-      --pine: #152b22;
-      --pine-deep: #101e17;
-      --leaf: #365c52;
-      --leaf-soft: #e6efe9;
-      --paper: #fafaf6;
-      --surface: #ffffff;
-      --mist: #edf1ea;
-      --edge: #d3dcd3;
-      --edge-soft: #e6ece6;
-      --ink: #1a2923;
-      --mute: #5d6e66;
-      --amber: #966424;
-      --amber-soft: #fbf4e6;
-      --red: #9c3d35;
-      --red-soft: #fdf0ee;
-      --green: #24684c;
-      --green-soft: #eaf5ee;
-      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface-1: #090909;
+      --surface-2: #121212;
+      --surface-3: #1b1b1b;
+      --header-bg: rgba(0, 0, 0, 0.88);
+      --line: #1f1f1f;
+      --line-strong: #323232;
+      --text-1: #ffffff;
+      --text-2: #a3a3a3;
+      --text-3: #6e6e6e;
+      --inv-bg: #ffffff;
+      --inv-text: #000000;
+      --inv-hover: #e5e5e5;
+      --bar-fill: #e5e5e5;
+      --bar-track: #1c1c1c;
+      --pos: #4ade80;
+      --pos-bg: rgba(74, 222, 128, 0.10);
+      --pos-line: rgba(74, 222, 128, 0.24);
+      --neg: #f87171;
+      --neg-bg: rgba(248, 113, 113, 0.10);
+      --neg-line: rgba(248, 113, 113, 0.26);
+      --neu-bg: rgba(255, 255, 255, 0.08);
+      --neu-line: rgba(255, 255, 255, 0.18);
+      --focus: #ffffff;
+      --row-highlight: rgba(255, 255, 255, 0.05);
+      --diag-bg: #050505;
+      --modal-backdrop: rgba(0, 0, 0, 0.84);
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface-1: #ffffff;
+      --surface-2: #f6f6f6;
+      --surface-3: #ececec;
+      --header-bg: rgba(255, 255, 255, 0.90);
+      --line: #e8e8e8;
+      --line-strong: #d4d4d4;
+      --text-1: #000000;
+      --text-2: #525252;
+      --text-3: #858585;
+      --inv-bg: #000000;
+      --inv-text: #ffffff;
+      --inv-hover: #242424;
+      --bar-fill: #141414;
+      --bar-track: #ececec;
+      --pos: #15803d;
+      --pos-bg: rgba(21, 128, 61, 0.08);
+      --pos-line: rgba(21, 128, 61, 0.22);
+      --neg: #dc2626;
+      --neg-bg: rgba(220, 38, 38, 0.07);
+      --neg-line: rgba(220, 38, 38, 0.22);
+      --neu-bg: #f3f3f3;
+      --neu-line: #dedede;
+      --focus: #000000;
+      --row-highlight: #f7f7f7;
+      --diag-bg: #fafafa;
+      --modal-backdrop: rgba(0, 0, 0, 0.56);
     }
 
     * { box-sizing: border-box; }
-    html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+    html {
+      background: var(--bg);
+      color: var(--text-1);
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       margin: 0;
-      color: var(--ink);
-      background: var(--paper);
+      background: var(--bg);
+      color: var(--text-1);
       font-family: var(--sans);
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.5;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color .18s ease, color .18s ease;
     }
+    ::selection { background: var(--inv-bg); color: var(--inv-text); }
     button, input, select { font: inherit; color: inherit; }
-    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+    }
     button:focus-visible, input:focus-visible {
-      outline: 2px solid #bd872c;
+      outline: 2px solid var(--focus);
       outline-offset: 2px;
     }
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
 
-    /* Header */
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(250, 250, 246, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--edge);
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 10px 16px;
+      height: 58px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
     .brand-logo {
-      width: 48px;
-      height: 38px;
+      width: 44px;
+      height: 34px;
       object-fit: contain;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid var(--edge-soft);
+      flex: none;
+      filter: invert(1) grayscale(1) contrast(1.12);
+      mix-blend-mode: screen;
+    }
+    [data-theme="light"] .brand-logo {
+      filter: grayscale(1) contrast(1.12);
+      mix-blend-mode: multiply;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--line-strong);
       flex: none;
     }
-    .brand-text { min-width: 0; }
-    .brand-name {
-      font-family: var(--serif);
-      font-size: 17px;
+    .brand-title {
+      font-size: 15px;
       font-weight: 600;
-      letter-spacing: .04em;
-      color: var(--pine);
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--mute);
-      margin-top: 1px;
+      letter-spacing: 0.02em;
+      color: var(--text-1);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -111,229 +175,285 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       flex: none;
     }
-    .btn-ghost {
-      height: 36px;
-      padding: 0 11px;
-      border: 1px solid var(--edge);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--pine);
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background .15s, border-color .15s;
-    }
-    .btn-ghost:hover { border-color: var(--leaf); background: var(--mist); }
-    .btn-ghost:active { transform: scale(.98); }
-    .btn-primary {
-      height: 36px;
-      padding: 0 13px;
-      border: 1px solid var(--pine);
-      border-radius: 10px;
-      background: var(--pine);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background .15s;
-    }
-    .btn-primary:hover { background: var(--leaf); border-color: var(--leaf); }
 
-    /* Preset strip */
-    .preset-strip {
-      max-width: 1240px;
+    /* Minimalist Pure Black / Pure White Toggle */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      gap: 2px;
+    }
+    .theme-opt {
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .theme-opt:hover { color: var(--text-1); }
+    .theme-opt.active {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 600;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background: var(--surface-1);
+      color: var(--text-1);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn:active { opacity: 0.8; }
+    .btn-primary {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--inv-hover); border-color: var(--inv-hover); }
+
+    /* Preset Strip */
+    .subbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .subbar-inner {
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 10px 16px 0;
+      padding: 10px 20px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .preset-strip::-webkit-scrollbar { display: none; }
-    .preset-label { font-size: 12px; color: var(--mute); white-space: nowrap; flex: none; }
+    .subbar-inner::-webkit-scrollbar { display: none; }
+    .preset-label {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-right: 4px;
+      white-space: nowrap;
+      flex: none;
+    }
     .chip {
-      height: 32px;
+      height: 30px;
       padding: 0 12px;
-      border: 1px solid var(--edge);
       border-radius: 999px;
-      background: var(--surface);
-      color: var(--ink);
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--text-2);
       font-size: 12px;
       font-weight: 500;
       white-space: nowrap;
       flex: none;
-      transition: all .15s;
     }
-    .chip:hover { border-color: var(--leaf); }
-    .chip.active { background: var(--pine); color: #fff; border-color: var(--pine); }
-
-    /* Mobile top tabs */
-    .mobile-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      margin: 12px 16px 0;
-      padding: 4px;
-      background: var(--mist);
-      border-radius: 12px;
-      border: 1px solid var(--edge-soft);
-    }
-    .mobile-tab {
-      border: 0;
-      background: transparent;
-      color: var(--mute);
-      border-radius: 9px;
-      padding: 9px 6px;
-      font-size: 13px;
+    .chip:hover { border-color: var(--line-strong); color: var(--text-1); background: var(--surface-2); }
+    .chip.active {
+      background: var(--inv-bg);
+      border-color: var(--inv-bg);
+      color: var(--inv-text);
       font-weight: 600;
     }
-    .mobile-tab.active { background: var(--pine); color: #fff; }
 
-    /* Main layout */
+    /* Main Workspace */
     .workspace {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 14px 16px 96px;
+      padding: 18px 16px 96px;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 18px;
+      gap: 20px;
       align-items: start;
     }
-    .col-right { order: -1; }
 
-    /* Ledger Hero */
-    .ledger-hero {
-      background: linear-gradient(145deg, var(--pine-deep) 0%, var(--pine) 58%, #214035 100%);
-      color: #f7f9f5;
-      border-radius: 18px;
-      padding: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    /* Desktop Left Workbench Tabs */
+    .desk-tabs {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
     }
-    .ledger-head {
+    .desk-tab {
+      flex: 1;
+      height: 36px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .desk-tab:hover { color: var(--text-1); }
+    .desk-tab.active {
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      font-weight: 600;
+    }
+    .count-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      font-size: 11px;
+      color: var(--text-2);
+    }
+    .desk-tab.active .count-badge {
+      background: rgba(128, 128, 128, 0.25);
+      color: var(--inv-text);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 22px 0 10px;
+    }
+    .sec-head:first-child { margin-top: 0; }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-1);
+    }
+    .sec-head span { font-size: 12px; color: var(--text-3); }
+
+    /* Monochrome Ledger Panel */
+    .ledger-panel {
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .hero-block {
+      padding: 22px 22px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
     }
-    .ledger-label { font-size: 12px; color: rgba(247, 249, 245, 0.76); }
+    .hero-label { font-size: 12.5px; color: var(--text-2); }
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.12);
-      color: #f6e7c4;
+      background: var(--neu-bg);
+      border: 1px solid var(--neu-line);
+      color: var(--text-2);
     }
-    .status-pill.positive { background: rgba(114, 214, 155, 0.18); color: #bff5d2; }
-    .status-pill.negative { background: rgba(245, 134, 126, 0.22); color: #ffd4d0; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status-pill.positive { background: var(--pos-bg); border-color: var(--pos-line); color: var(--pos); }
+    .status-pill.negative { background: var(--neg-bg); border-color: var(--neg-line); color: var(--neg); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
     .hero-figure {
-      margin-top: 8px;
-      font-family: var(--serif);
-      font-size: clamp(32px, 6vw, 42px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      color: #fff;
+      margin-top: 10px;
+      font-size: 40px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-1);
     }
-    .hero-figure.positive { color: #d8fbe3; }
-    .hero-figure.negative { color: #ffd2cd; }
-    .hero-sub {
-      margin-top: 9px;
-      font-size: 12px;
-      color: rgba(247, 249, 245, 0.80);
-    }
-    .hero-bar {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    .hero-figure.negative { color: var(--neg); }
+    .hero-meta { margin-top: 8px; font-size: 12.5px; color: var(--text-2); }
+
+    .hero-strip {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
-    .hero-mini-label { font-size: 11px; color: rgba(247, 249, 245, 0.68); }
-    .hero-mini-val { font-size: 15px; font-weight: 700; margin-top: 2px; color: #fff; }
+    .hm-label { font-size: 11.5px; color: var(--text-3); }
+    .hm-val { margin-top: 4px; font-size: 16px; font-weight: 650; color: var(--text-1); }
+    .hm-val.neg { color: var(--neg); }
 
-    /* Headings & Panels */
-    .block-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 18px 2px 10px;
-    }
-    .block-head:first-child { margin-top: 0; }
-    .block-head h2 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--pine);
-    }
-    .block-head span { font-size: 12px; color: var(--mute); }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--edge);
-      border-radius: 16px;
-      padding: 15px;
-    }
-
-    /* Metric Grid */
-    .metric-grid {
+    /* 1px Hairline KPI Matrix */
+    .kpi-matrix {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 1px;
+      background: var(--line);
+      border-bottom: 1px solid var(--line);
     }
-    .metric {
-      background: var(--surface);
-      border: 1px solid var(--edge);
-      border-radius: 14px;
-      padding: 13px;
+    .kpi-cell {
+      background: var(--surface-1);
+      padding: 15px 18px;
     }
-    .metric.tint-green { background: var(--green-soft); border-color: #cbe4d5; }
-    .metric.tint-amber { background: var(--amber-soft); border-color: #ecdab6; }
-    .metric.tint-mist { background: var(--mist); border-color: var(--edge); }
-    .metric-label { font-size: 12px; color: var(--mute); }
-    .metric-value {
-      margin-top: 5px;
-      font-size: 19px;
-      font-weight: 750;
+    .kpi-label { font-size: 12px; color: var(--text-3); }
+    .kpi-val {
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 650;
       letter-spacing: -0.02em;
-      color: var(--pine);
+      color: var(--text-1);
     }
-    .metric-note { margin-top: 3px; font-size: 11px; color: var(--mute); line-height: 1.4; }
+    .kpi-val.pos { color: var(--pos); }
+    .kpi-val.neg { color: var(--neg); }
+    .kpi-note { margin-top: 3px; font-size: 11.5px; color: var(--text-3); }
 
-    /* Decision box */
-    .decision {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid #ead8b5;
-      background: var(--amber-soft);
-      color: #7c5218;
+    /* Diagnosis Strip */
+    .diagnosis {
+      padding: 15px 18px;
       font-size: 12.5px;
       line-height: 1.65;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--line);
+      background: var(--diag-bg);
     }
-    .decision.positive { background: var(--green-soft); border-color: #c8e3d2; color: #1f5c41; }
-    .decision.negative { background: var(--red-soft); border-color: #ecc9c4; color: #8c342c; }
-    .decision strong { font-weight: 700; }
+    .diagnosis strong { color: var(--text-1); font-weight: 600; }
+    .diagnosis .diag-tag { font-weight: 650; color: var(--text-1); margin-right: 4px; }
+    .diagnosis.positive .diag-tag { color: var(--pos); }
+    .diagnosis.negative .diag-tag { color: var(--neg); }
 
-    /* Contribution Bar Chart */
-    .chart-list { display: grid; gap: 11px; }
-    .chart-row { display: grid; gap: 5px; }
+    /* Contribution Bars */
+    .chart-section { padding: 16px 18px 18px; }
+    .chart-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .chart-title-row h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-1); }
+    .chart-title-row span { font-size: 11.5px; color: var(--text-3); }
+    .chart-list { display: grid; gap: 13px; }
+    .chart-row { display: grid; gap: 6px; }
     .chart-meta {
       display: flex;
       justify-content: space-between;
@@ -341,220 +461,246 @@
       gap: 8px;
       font-size: 12.5px;
     }
-    .chart-name { font-weight: 650; color: var(--ink); }
-    .chart-tag {
-      font-size: 11px;
-      color: var(--mute);
-      background: var(--mist);
-      padding: 1px 7px;
-      border-radius: 999px;
-      margin-left: 6px;
-      font-weight: 500;
-    }
-    .chart-track { height: 8px; background: var(--mist); border-radius: 999px; overflow: hidden; }
-    .chart-fill { height: 100%; border-radius: 999px; background: var(--leaf); transition: width .2s ease; }
-    .chart-fill.negative { background: var(--red); }
+    .chart-name { font-weight: 550; color: var(--text-1); }
+    .chart-tag { font-size: 11px; color: var(--text-3); margin-left: 6px; }
+    .chart-val { font-weight: 600; color: var(--text-1); }
+    .chart-val.neg { color: var(--neg); }
+    .chart-sub { font-weight: 400; color: var(--text-3); font-size: 11px; margin-left: 4px; }
+    .chart-track { height: 5px; background: var(--bar-track); border-radius: 999px; overflow: hidden; }
+    .chart-fill { height: 100%; border-radius: 999px; background: var(--bar-fill); transition: width .2s ease; }
+    .chart-fill.negative { background: var(--neg); }
 
-    /* Form Fields */
+    /* Forms & Surfaces */
+    .surface {
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
     .field-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px 12px;
+      gap: 12px 14px;
     }
-    .field { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+    .field {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
     .field.wide { grid-column: 1 / -1; }
-    .field label {
-      display: block;
-      margin-bottom: 5px;
-      font-size: 11.5px;
-      color: var(--mute);
-    }
+    .field label { display: block; margin-bottom: 6px; font-size: 12px; color: var(--text-2); }
     .input-wrap { position: relative; }
     .field input {
       width: 100%;
       height: 42px;
-      padding: 0 11px;
-      border: 1px solid var(--edge);
-      border-radius: 10px;
-      background: #fcfdfb;
-      color: var(--ink);
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text-1);
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 550;
+      transition: border-color .15s, background-color .15s;
     }
-    .field input:focus { border-color: var(--leaf); background: #fff; }
-    .input-wrap[data-unit]:not([data-unit=""]) input { padding-right: 40px; }
+    .field input:hover { border-color: var(--text-3); }
+    .field input:focus { border-color: var(--text-1); }
+    .input-wrap[data-unit]:not([data-unit=""]) input { padding-right: 42px; }
     .input-wrap[data-unit]:not([data-unit=""])::after {
       content: attr(data-unit);
       position: absolute;
-      right: 11px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       font-size: 11.5px;
-      color: var(--mute);
+      color: var(--text-3);
       pointer-events: none;
     }
 
-    /* Sub-summary cards */
-    .sub-strip {
-      margin-top: 12px;
-      padding: 12px 13px;
-      background: var(--mist);
-      border-radius: 12px;
-      font-size: 12px;
-      color: var(--ink);
+    /* Breakdown Ledger Lines */
+    .ledger-lines {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
       display: grid;
-      gap: 5px;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-2);
     }
-    .sub-row { display: flex; justify-content: space-between; gap: 8px; }
-    .sub-row.total {
-      padding-top: 6px;
+    .ll-row { display: flex; justify-content: space-between; gap: 12px; }
+    .ll-row span:last-child { color: var(--text-1); font-weight: 500; }
+    .ll-row.total {
       margin-top: 4px;
-      border-top: 1px dashed var(--edge);
-      font-weight: 700;
-      color: var(--pine);
+      padding-top: 8px;
+      border-top: 1px dashed var(--line-strong);
+      color: var(--text-1);
+      font-weight: 650;
     }
 
     /* SKU Cards */
-    .sku-list { display: grid; gap: 12px; }
+    .sku-list { display: grid; gap: 14px; }
     .sku-card {
-      background: var(--surface);
-      border: 1px solid var(--edge);
-      border-radius: 16px;
-      padding: 14px;
+      background: var(--surface-1);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
     }
     .sku-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--edge-soft);
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
     }
-    .sku-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .sku-badge {
+    .sku-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .sku-idx {
       width: 24px;
       height: 24px;
-      border-radius: 7px;
-      background: var(--leaf-soft);
-      color: var(--pine);
-      font-size: 12px;
-      font-weight: 750;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--text-1);
+      font-size: 11.5px;
+      font-weight: 650;
       display: grid;
       place-items: center;
       flex: none;
     }
     .sku-title {
       font-size: 14.5px;
-      font-weight: 700;
-      color: var(--pine);
+      font-weight: 600;
+      color: var(--text-1);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .sku-actions { display: flex; gap: 6px; flex: none; }
-    .text-btn {
+    .sku-ops { display: flex; gap: 4px; flex: none; }
+    .op-btn {
       border: 0;
       background: transparent;
-      padding: 4px 7px;
-      border-radius: 7px;
+      color: var(--text-2);
+      padding: 5px 8px;
+      border-radius: 6px;
       font-size: 12px;
-      color: var(--mute);
     }
-    .text-btn:hover { background: var(--mist); color: var(--pine); }
-    .text-btn.danger { color: var(--red); }
-    .text-btn.danger:hover { background: var(--red-soft); }
+    .op-btn:hover { background: var(--surface-3); color: var(--text-1); }
+    .op-btn.danger:hover { background: var(--neg-bg); color: var(--neg); }
 
-    .sku-result {
-      margin-top: 12px;
-      padding-top: 11px;
-      border-top: 1px dashed var(--edge);
+    .sku-footer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 10px;
     }
-    .sku-stock-bar {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--mist);
-      font-size: 11.5px;
-      color: var(--mute);
+    .sf-label { font-size: 11px; color: var(--text-3); }
+    .sf-val { margin-top: 3px; font-size: 14px; font-weight: 650; color: var(--text-1); }
+    .sf-val.neg { color: var(--neg); }
+
+    .sku-stock-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 4px 10px;
+      gap: 6px 14px;
+      font-size: 12px;
+      color: var(--text-3);
     }
-    .sku-stock-bar strong { color: var(--pine); }
-    .mini-label { font-size: 10.5px; color: var(--mute); }
-    .mini-val { font-size: 13.5px; font-weight: 750; margin-top: 3px; color: var(--pine); }
-    .mini-val.neg { color: var(--red); }
+    .sku-stock-row strong { color: var(--text-1); font-weight: 600; }
 
     .add-btn {
       width: 100%;
-      margin-top: 12px;
-      padding: 13px;
-      border: 1px dashed var(--leaf);
-      border-radius: 14px;
-      background: #f4f9f5;
-      color: var(--pine);
-      font-size: 13.5px;
-      font-weight: 700;
+      margin-top: 14px;
+      height: 44px;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-1);
+      font-size: 13px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
     }
-    .add-btn:hover { background: var(--leaf-soft); }
+    .add-btn:hover { border-color: var(--text-1); background: var(--surface-2); }
 
     /* Stress Sliders */
-    .slider-group { display: grid; gap: 13px; }
+    .slider-group { display: grid; gap: 16px; }
     .slider-item label {
       display: flex;
       justify-content: space-between;
       font-size: 12.5px;
-      margin-bottom: 5px;
-      color: var(--ink);
+      color: var(--text-2);
+      margin-bottom: 8px;
     }
-    .slider-item output { font-weight: 750; color: var(--pine); }
-    input[type="range"] { width: 100%; accent-color: var(--leaf); height: 6px; cursor: pointer; }
-    .stress-result {
-      margin-top: 14px;
-      padding: 13px;
-      border-radius: 12px;
-      background: var(--mist);
+    .slider-item output { color: var(--text-1); font-weight: 650; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--inv-bg);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--inv-bg);
+    }
+    .stress-out {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 14px;
     }
 
     /* Scenarios & Compare Table */
-    .scenario-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .scenario-bar { display: flex; gap: 8px; margin-bottom: 14px; }
     .scenario-bar input {
       flex: 1;
-      height: 40px;
+      height: 38px;
       padding: 0 12px;
-      border: 1px solid var(--edge);
-      border-radius: 10px;
-      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text-1);
       font-size: 13px;
     }
+    .scenario-bar input::placeholder { color: var(--text-3); }
     .scenario-list { display: grid; gap: 8px; }
-    .scenario-item {
-      border: 1px solid var(--edge);
-      border-radius: 12px;
-      padding: 10px 12px;
-      background: #fcfdfb;
+    .scenario-row {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--diag-bg);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .scenario-meta { min-width: 0; }
-    .scenario-name { font-weight: 700; font-size: 13.5px; color: var(--pine); }
-    .scenario-stats { font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+    .sc-name { font-size: 13.5px; font-weight: 600; color: var(--text-1); }
+    .sc-meta { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
 
     .compare-wrap {
-      margin-top: 12px;
+      margin-top: 14px;
       overflow-x: auto;
-      border: 1px solid var(--edge-soft);
-      border-radius: 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
     }
     .compare-table {
       width: 100%;
@@ -563,40 +709,48 @@
       white-space: nowrap;
     }
     .compare-table th, .compare-table td {
-      padding: 8px 10px;
+      padding: 9px 11px;
       text-align: right;
-      border-bottom: 1px solid var(--edge-soft);
+      border-bottom: 1px solid var(--line);
     }
-    .compare-table th:first-child, .compare-table td:first-child { text-align: left; font-weight: 650; }
-    .compare-table th { background: var(--mist); color: var(--mute); font-weight: 600; }
+    .compare-table th:first-child, .compare-table td:first-child { text-align: left; font-weight: 550; }
+    .compare-table th { background: var(--surface-2); color: var(--text-3); font-weight: 500; }
     .compare-table tr:last-child td { border-bottom: 0; }
-    .compare-table tr.is-current td { background: #f4faf6; }
+    .compare-table tr.is-current td { background: var(--row-highlight); }
 
-    /* Tools */
+    /* Export Buttons */
     .tool-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
     .tool-btn {
-      padding: 11px 10px;
-      border: 1px solid var(--edge);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--pine);
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text-1);
       font-size: 12.5px;
-      font-weight: 650;
-      text-align: center;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
-    .tool-btn.accent { background: var(--pine); color: #fff; border-color: var(--pine); }
-    .tool-btn:hover { opacity: .92; border-color: var(--leaf); }
+    .tool-btn:hover { background: var(--surface-3); }
+    .tool-btn.primary { background: var(--inv-bg); border-color: var(--inv-bg); color: var(--inv-text); font-weight: 600; }
+    .tool-btn.primary:hover { background: var(--inv-hover); }
 
-    /* Share Modal */
+    .tip { margin: 12px 2px 0; font-size: 12px; color: var(--text-3); line-height: 1.6; }
+
+    /* Poster Dialog */
     .modal-mask {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(16, 30, 23, 0.72);
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -604,121 +758,128 @@
     }
     .modal-mask.open { display: flex; }
     .modal-box {
-      background: var(--paper);
-      border-radius: 18px;
+      background: var(--surface-1);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
       max-width: 480px;
       width: 100%;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid var(--edge);
     }
     .modal-head {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--edge);
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-weight: 700;
-      color: var(--pine);
+      font-size: 13.5px;
+      font-weight: 600;
     }
-    .modal-body {
-      padding: 14px;
-      overflow-y: auto;
-      text-align: center;
-    }
-    .modal-body img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      border: 1px solid var(--edge);
-    }
+    .modal-body { padding: 14px; overflow-y: auto; text-align: center; background: var(--bg); }
+    .modal-body img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
     .modal-foot {
-      padding: 12px 16px;
-      border-top: 1px solid var(--edge);
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: flex-end;
     }
-
-    .tip { margin-top: 10px; font-size: 11.5px; color: var(--mute); line-height: 1.6; }
 
     /* Toast */
     .toast {
       position: fixed;
       left: 50%;
       bottom: 84px;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--pine-deep);
-      color: #fff;
-      padding: 9px 16px;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--inv-bg);
+      color: var(--inv-text);
+      padding: 8px 16px;
       border-radius: 999px;
       font-size: 12.5px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity .2s, transform .2s;
+      transition: opacity .18s ease, transform .18s ease;
       z-index: 90;
       white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Bottom Navigation */
+    /* Mobile 4-Tab Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 30;
-      background: rgba(250, 250, 246, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--edge);
+      z-index: 40;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     }
     .bottom-btn {
       border: 0;
       background: transparent;
-      color: var(--mute);
-      padding: 5px 4px;
+      color: var(--text-3);
+      min-height: 44px;
+      padding: 4px 2px;
       font-size: 11px;
+      font-weight: 500;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: center;
+      gap: 4px;
     }
-    .bottom-btn.active { color: var(--pine); font-weight: 750; }
-    .bottom-icon { font-size: 17px; line-height: 1.1; }
+    .bottom-btn .ico { width: 18px; height: 18px; }
+    .bottom-btn.active { color: var(--text-1); font-weight: 650; }
 
-    .hidden-mobile { display: none; }
+    /* Responsive Visibility */
+    .pane { display: none; }
+    .pane.is-active-mobile { display: block; }
+    .col-right { order: -1; }
 
-    @media (min-width: 920px) {
-      .mobile-tabs, .bottom-nav { display: none !important; }
-      .hidden-mobile { display: block !important; }
+    @media (min-width: 1024px) {
+      .bottom-nav { display: none !important; }
+      .desk-tabs { display: flex; }
       .workspace {
-        grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
-        gap: 24px;
-        padding: 18px 20px 48px;
+        grid-template-columns: minmax(0, 1.15fr) 440px;
+        gap: 26px;
+        padding: 22px 20px 56px;
       }
-      .col-right { order: 0; position: sticky; top: 72px; }
-      .topbar-inner, .preset-strip { padding-left: 20px; padding-right: 20px; }
+      .col-right {
+        order: 0;
+        position: sticky;
+        top: 74px;
+        display: block !important;
+      }
+      .pane-desktop-hidden { display: none !important; }
+      .pane-desktop-visible { display: block !important; }
       .toast { bottom: 28px; }
     }
 
-    @media (max-width: 440px) {
-      .sku-result { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .hero-bar { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 0 12px; gap: 8px; }
+      .subbar-inner { padding: 10px 12px; }
+      .brand-divider { display: none; }
+      .brand-title { font-size: 14px; }
       .topbar-actions .hide-xs { display: none; }
+      .theme-opt { padding: 0 8px; font-size: 11.5px; }
+      .btn-primary { padding: 0 10px; font-size: 12px; }
+      .hero-figure { font-size: 34px; }
+      .sku-footer { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media print {
-      .topbar-actions, .preset-strip, .mobile-tabs, .bottom-nav, .add-btn, .sku-actions, .scenario-bar, .tool-grid { display: none !important; }
-      .hidden-mobile { display: block !important; }
+      body, html, .ledger-panel, .surface, .sku-card, .kpi-cell { background: #fff !important; color: #000 !important; border-color: #d4d4d4 !important; }
+      .topbar-actions, .subbar, .desk-tabs, .bottom-nav, .add-btn, .sku-ops, .scenario-bar, .tool-grid { display: none !important; }
+      .pane { display: block !important; }
       .workspace { display: block; padding: 0; }
-      .ledger-hero { color: #111; background: #f4f6f4; border: 1px solid #999; }
-      .hero-figure, .hero-mini-val, .hero-sub, .ledger-label, .hero-mini-label { color: #111 !important; }
     }
   </style>
 </head>
@@ -726,45 +887,79 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img class="brand-logo" id="brandLogoImg" src="./logo.png" alt="环星茶物 Logo">
-        <div class="brand-text">
-          <div class="brand-name">环星茶物 · 经营计算器</div>
-          <div class="brand-sub">多 SKU 利润 · 安全边际 · 复购 · 首批备货 · 现金占用</div>
-        </div>
+        <img class="brand-logo" src="./logo.png" alt="环星茶物">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div class="brand-title">经营计算器</div>
       </div>
       <div class="topbar-actions">
-        <button class="btn-ghost" id="sharePosterBtn" type="button">生成长图</button>
-        <button class="btn-ghost hide-xs" id="copyReportBtn" type="button">复制简报</button>
-        <button class="btn-primary hide-xs" id="exportCsvBtn" type="button">导出 Excel</button>
+        <div class="theme-switch" role="group" aria-label="主题切换">
+          <button class="theme-opt active" data-set-theme="dark" type="button">纯黑</button>
+          <button class="theme-opt" data-set-theme="light" type="button">纯白</button>
+        </div>
+        <button class="btn hide-xs" id="copyReportBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>复制简报</span>
+        </button>
+        <button class="btn hide-xs" id="exportCsvBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>导出 Excel</span>
+        </button>
+        <button class="btn btn-primary" id="sharePosterBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>长图</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <div class="preset-strip" aria-label="快捷预设">
-    <span class="preset-label">场景模板：</span>
-    <button class="chip" data-preset="opc" type="button">OPC 一人起步</button>
-    <button class="chip" data-preset="growth" type="button">团队增长（原版）</button>
-    <button class="chip" data-preset="gift" type="button">节礼定制专案</button>
-    <button class="chip" data-preset="crossborder" type="button">跨境出海试水</button>
-    <button class="chip" data-preset="blank" type="button">清空重算</button>
-  </div>
-
-  <div class="mobile-tabs" role="tablist" aria-label="页面切换">
-    <button class="mobile-tab active" data-tab="overview" role="tab" aria-selected="true" type="button">经营总览</button>
-    <button class="mobile-tab" data-tab="sku" role="tab" aria-selected="false" type="button">SKU 核算</button>
-    <button class="mobile-tab" data-tab="tools" role="tab" aria-selected="false" type="button">压力与方案</button>
+  <div class="subbar">
+    <div class="subbar-inner" aria-label="快捷场景模板">
+      <span class="preset-label">模板</span>
+      <button class="chip" data-preset="opc" type="button">OPC 一人起步</button>
+      <button class="chip" data-preset="growth" type="button">团队增长（原版）</button>
+      <button class="chip" data-preset="gift" type="button">节礼定制专案</button>
+      <button class="chip" data-preset="crossborder" type="button">跨境出海试水</button>
+      <button class="chip" data-preset="blank" type="button">清空重算</button>
+    </div>
   </div>
 
   <main class="workspace">
     <!-- Left Column -->
     <div class="col-left">
-      <!-- Fixed Costs, Repurchase, Initial Stock & Cash -->
-      <section data-section="overview">
-        <div class="block-head">
-          <h2>固定费用、机会成本与税点</h2>
-          <span>实时自动保存</span>
+      <div class="desk-tabs" role="tablist" aria-label="编辑模块">
+        <button class="desk-tab active" data-desk-tab="sku" role="tab" aria-selected="true" type="button">
+          <span>SKU 核算</span>
+          <span class="count-badge" id="deskSkuCount">3</span>
+        </button>
+        <button class="desk-tab" data-desk-tab="costs" role="tab" aria-selected="false" type="button">
+          <span>费用、复购与账期</span>
+        </button>
+        <button class="desk-tab" data-desk-tab="tools" role="tab" aria-selected="false" type="button">
+          <span>压力测试与方案对比</span>
+        </button>
+      </div>
+
+      <!-- Pane: SKU -->
+      <section class="pane pane-desktop-visible" id="pane-sku">
+        <div class="sec-head">
+          <h2>SKU 毛利、渠道贡献与首批备货</h2>
+          <span id="skuCountText">0 个 SKU</span>
         </div>
-        <div class="panel">
+        <div class="sku-list" id="skuList"></div>
+        <button class="add-btn" id="addSkuBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>新增一个 SKU</span>
+        </button>
+        <p class="tip">按实际成交价核算，把茶叶加工、包材物流售后与渠道扣点拆清。决定一个单品是否放量，看「每盒渠道贡献」与「首批备货资金压力」。</p>
+      </section>
+
+      <!-- Pane: Fixed Costs, Repurchase & Cash -->
+      <section class="pane pane-desktop-hidden" id="pane-costs">
+        <div class="sec-head">
+          <h2>固定费用、机会成本与税点</h2>
+          <span>改动实时自动保存</span>
+        </div>
+        <div class="surface">
           <div class="field-grid">
             <div class="field">
               <label for="fixedCost">月固定费用（房租/软件）</label>
@@ -779,7 +974,7 @@
               <div class="input-wrap" data-unit="元"><input id="ownerPay" data-setting="ownerPay" type="number" inputmode="decimal" min="0"></div>
             </div>
             <div class="field">
-              <label for="targetProfit">目标月净利润（扣完费用后）</label>
+              <label for="targetProfit">目标月净利润</label>
               <div class="input-wrap" data-unit="元"><input id="targetProfit" data-setting="targetProfit" type="number" inputmode="decimal" min="0"></div>
             </div>
             <div class="field">
@@ -793,208 +988,208 @@
           </div>
         </div>
 
-        <div class="block-head">
-          <h2>复购与资金账期设置</h2>
-          <span>安全边际与备货现金流</span>
+        <div class="sec-head">
+          <h2>90 天复购与资金账期</h2>
+          <span>安全边际与流动资金</span>
         </div>
-        <div class="panel">
+        <div class="surface">
           <div class="field-grid">
             <div class="field">
               <label for="repeatRate">90 天内复购率假设</label>
               <div class="input-wrap" data-unit="%"><input id="repeatRate" data-setting="repeatRate" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
             </div>
             <div class="field">
-              <label for="repeatTouchCost">复购触达费（每盒/次）</label>
+              <label for="repeatTouchCost">复购触达费（每盒）</label>
               <div class="input-wrap" data-unit="元"><input id="repeatTouchCost" data-setting="repeatTouchCost" type="number" inputmode="decimal" min="0" step="0.5"></div>
             </div>
             <div class="field">
-              <label for="inventoryDays">库存周转天数（囤货周期）</label>
+              <label for="inventoryDays">库存周转天数</label>
               <div class="input-wrap" data-unit="天"><input id="inventoryDays" data-setting="inventoryDays" type="number" inputmode="decimal" min="0"></div>
             </div>
             <div class="field">
-              <label for="settlementDays">平台结算 / 客户应收天数</label>
+              <label for="settlementDays">平台结算 / 应收天数</label>
               <div class="input-wrap" data-unit="天"><input id="settlementDays" data-setting="settlementDays" type="number" inputmode="decimal" min="0"></div>
             </div>
             <div class="field wide">
-              <label for="supplierTerms">茶厂 / 包材供应商账期（赊账天数）</label>
+              <label for="supplierTerms">茶厂 / 包材供应商账期</label>
               <div class="input-wrap" data-unit="天"><input id="supplierTerms" data-setting="supplierTerms" type="number" inputmode="decimal" min="0"></div>
             </div>
           </div>
-          <div class="sub-strip" id="cashBreakdown"></div>
-          <div class="sub-strip" id="repeatBreakdown"></div>
+          <div class="ledger-lines" id="cashBreakdown"></div>
+          <div class="ledger-lines" id="repeatBreakdown"></div>
         </div>
       </section>
 
-      <!-- SKU Section -->
-      <section data-section="sku" class="hidden-mobile">
-        <div class="block-head">
-          <h2>SKU 毛利、贡献与首批备货</h2>
-          <span id="skuCount">0 个 SKU</span>
+      <!-- Pane: Stress Test, Scenarios & Exports -->
+      <section class="pane pane-desktop-hidden" id="pane-tools">
+        <div class="sec-head">
+          <h2>盈亏敏感性滑块</h2>
+          <span>安全边际压力演练</span>
         </div>
-        <div class="sku-list" id="skuList"></div>
-        <button class="add-btn" id="addSkuBtn" type="button">＋ 新增一个 SKU</button>
-        <p class="tip">填“实际成交价”而非吊牌价；把茶叶原料、分装加工、包材快递售后、渠道扣点与支付费分开核算。判断一个 SKU 值不值得继续放量，看的是“每盒渠道贡献”与“首批备货资金压力”。</p>
-      </section>
-
-      <!-- Stress Test, Scenarios Compare & Exports -->
-      <section data-section="tools" class="hidden-mobile">
-        <div class="block-head">
-          <h2>盈亏敏感性滑块（安全边际压力测试）</h2>
-          <span>实时模拟波动底线</span>
-        </div>
-        <div class="panel">
+        <div class="surface">
           <div class="slider-group">
             <div class="slider-item">
-              <label for="volStress"><span>销量波动假设</span><output id="volStressVal">100%（按当前）</output></label>
+              <label for="volStress"><span>销量波动假设</span><output id="volStressVal">100%</output></label>
               <input id="volStress" type="range" min="40" max="150" step="5" value="100">
             </div>
             <div class="slider-item">
-              <label for="priceStress"><span>实际成交价波动</span><output id="priceStressVal">0%（不打折）</output></label>
+              <label for="priceStress"><span>实际成交价波动</span><output id="priceStressVal">0%</output></label>
               <input id="priceStress" type="range" min="-25" max="20" step="1" value="0">
             </div>
             <div class="slider-item">
-              <label for="adStress"><span>月广告 / 投流波动</span><output id="adStressVal">0%（不变）</output></label>
+              <label for="adStress"><span>月广告 / 投流波动</span><output id="adStressVal">0%</output></label>
               <input id="adStress" type="range" min="-50" max="100" step="10" value="0">
             </div>
           </div>
-          <div class="stress-result" id="stressResult"></div>
+          <div class="stress-out" id="stressResult"></div>
         </div>
 
-        <div class="block-head">
-          <h2>多方案保存与横向对比</h2>
-          <span>最多保存 12 个方案</span>
+        <div class="sec-head">
+          <h2>多方案存档与横向对比</h2>
+          <span>本机可存 12 个方案</span>
         </div>
-        <div class="panel">
+        <div class="surface">
           <div class="scenario-bar">
-            <input id="scenarioNameInput" type="text" placeholder="方案名，如：春茶试卖 / 提价10% / 砍低毛利">
-            <button class="btn-primary" id="saveScenarioBtn" type="button">保存当前</button>
+            <input id="scenarioNameInput" type="text" placeholder="方案名，如：春茶提价 10% / 保守测算">
+            <button class="btn btn-primary" id="saveScenarioBtn" type="button" style="height:38px;">保存当前</button>
           </div>
           <div class="scenario-list" id="scenarioList"></div>
           <div class="compare-wrap" id="compareWrap" style="display:none"></div>
         </div>
 
-        <div class="block-head">
-          <h2>导出与分享</h2>
-          <span>Excel · 长图 · 微信简报 · 备份</span>
+        <div class="sec-head">
+          <h2>导出、分享与备份</h2>
+          <span>换设备可 JSON 恢复</span>
         </div>
-        <div class="panel">
+        <div class="surface">
           <div class="tool-grid">
-            <button class="tool-btn accent" id="sharePosterBtn2" type="button">生成经营测算长图（PNG）</button>
-            <button class="tool-btn" id="exportCsvBtn2" type="button">导出 Excel 表格（CSV）</button>
-            <button class="tool-btn" id="copyReportBtn2" type="button">复制文字简报（发微信）</button>
-            <button class="tool-btn" id="exportJsonBtn" type="button">导出数据备份（JSON）</button>
-            <button class="tool-btn" id="importJsonBtn" type="button">恢复数据备份（JSON）</button>
+            <button class="tool-btn primary" id="sharePosterBtn2" type="button">生成经营测算长图</button>
+            <button class="tool-btn" id="exportCsvBtn2" type="button">导出 Excel 表格</button>
+            <button class="tool-btn" id="copyReportBtn2" type="button">复制微信文字简报</button>
+            <button class="tool-btn" id="exportJsonBtn" type="button">导出备份 (JSON)</button>
+            <button class="tool-btn" id="importJsonBtn" type="button">恢复备份 (JSON)</button>
             <button class="tool-btn" id="printBtn" type="button">打印 / 存为 PDF</button>
           </div>
           <input id="importFileInput" type="file" accept=".json,application/json" style="display:none">
-          <p class="tip">数据默认实时保存在本机；导出 JSON 可在不同手机/电脑间同步。在手机浏览器点击“添加到主屏幕”可全屏离线使用。</p>
         </div>
       </section>
     </div>
 
-    <!-- Right Column: Live Tea Ledger -->
-    <aside class="col-right" data-section="overview">
-      <div class="ledger-hero">
-        <div class="ledger-head">
-          <div class="ledger-label">本月预计经营利润（扣固定费、投流与税费）</div>
-          <div class="status-pill" id="statusPill"><span class="dot"></span><span id="heroStatus">待录入</span></div>
-        </div>
-        <div class="hero-figure" id="heroProfit">—</div>
-        <div class="hero-sub" id="heroSub">按各 SKU 实际销量加权汇总</div>
-        <div class="hero-bar">
-          <div>
-            <div class="hero-mini-label">安全边际率</div>
-            <div class="hero-mini-val" id="heroSafety">—</div>
+    <!-- Right Column: Persistent Executive Profit Ledger -->
+    <aside class="col-right pane is-active-mobile" id="pane-overview">
+      <div class="ledger-panel">
+        <div class="hero-block">
+          <div class="hero-top">
+            <div class="hero-label">本月预计经营利润</div>
+            <div class="status-pill" id="statusPill"><span class="status-dot"></span><span id="heroStatus">待录入</span></div>
           </div>
-          <div>
-            <div class="hero-mini-label">扣个人报酬后净结余</div>
-            <div class="hero-mini-val" id="heroAfterOwner">—</div>
+          <div class="hero-figure" id="heroProfit">—</div>
+          <div class="hero-meta" id="heroSub">按各 SKU 实际销量加权汇总</div>
+          <div class="hero-strip">
+            <div>
+              <div class="hm-label">安全边际率</div>
+              <div class="hm-val" id="heroSafety">—</div>
+            </div>
+            <div>
+              <div class="hm-label">扣报酬净结余</div>
+              <div class="hm-val" id="heroAfterOwner">—</div>
+            </div>
+            <div>
+              <div class="hm-label">含90天复购利润</div>
+              <div class="hm-val" id="heroWithRepeat">—</div>
+            </div>
           </div>
-          <div>
-            <div class="hero-mini-label">含复购 90 天利润</div>
-            <div class="hero-mini-val" id="heroWithRepeat">—</div>
+        </div>
+
+        <div class="kpi-matrix">
+          <div class="kpi-cell">
+            <div class="kpi-label">月总销售额</div>
+            <div class="kpi-val" id="salesMetric">—</div>
+            <div class="kpi-note" id="salesNote">所有有效 SKU 合计</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">综合产品毛利率</div>
+            <div class="kpi-val" id="grossRateMetric">—</div>
+            <div class="kpi-note">成交价减茶叶加工</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">加权渠道贡献率</div>
+            <div class="kpi-val pos" id="contributionRateMetric">—</div>
+            <div class="kpi-note">扣包材物流、费率、税点</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">盈亏平衡销售额</div>
+            <div class="kpi-val" id="breakEvenMetric">—</div>
+            <div class="kpi-note" id="breakEvenNote">覆盖固定费用与投流</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">目标利润销售额</div>
+            <div class="kpi-val" id="targetMetric">—</div>
+            <div class="kpi-note" id="targetNote">含目标月净利润</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">流动资金占用</div>
+            <div class="kpi-val" id="cashMetric">—</div>
+            <div class="kpi-note">囤货 + 应收 − 账期</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">首批备货货值</div>
+            <div class="kpi-val" id="initialStockMetric">—</div>
+            <div class="kpi-note" id="initialStockNote">仅算茶叶加工进货</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">启动安全资金池</div>
+            <div class="kpi-val" id="launchFundMetric">—</div>
+            <div class="kpi-note">首批备货 + 首月固定投流</div>
           </div>
         </div>
-      </div>
 
-      <div class="block-head">
-        <h2>关键经营指标</h2>
-        <span id="ledgerBadge">实时联动</span>
-      </div>
-      <div class="metric-grid">
-        <div class="metric">
-          <div class="metric-label">月总销售额</div>
-          <div class="metric-value" id="salesMetric">—</div>
-          <div class="metric-note" id="salesNote">所有有效 SKU 合计</div>
-        </div>
-        <div class="metric tint-mist">
-          <div class="metric-label">综合产品毛利率</div>
-          <div class="metric-value" id="grossRateMetric">—</div>
-          <div class="metric-note">成交价减茶叶/加工成本</div>
-        </div>
-        <div class="metric tint-green">
-          <div class="metric-label">加权渠道贡献率</div>
-          <div class="metric-value" id="contributionRateMetric">—</div>
-          <div class="metric-note">已扣包材物流、费率、税点</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">盈亏平衡销售额</div>
-          <div class="metric-value" id="breakEvenMetric">—</div>
-          <div class="metric-note" id="breakEvenNote">覆盖固定费用与投流</div>
-        </div>
-        <div class="metric tint-amber">
-          <div class="metric-label">目标利润销售额</div>
-          <div class="metric-value" id="targetMetric">—</div>
-          <div class="metric-note" id="targetNote">含目标月净利润</div>
-        </div>
-        <div class="metric">
-          <div class="metric-label">流动资金占用估算</div>
-          <div class="metric-value" id="cashMetric">—</div>
-          <div class="metric-note">囤货 + 应收 − 供应商账期</div>
-        </div>
-        <div class="metric tint-mist">
-          <div class="metric-label">首批成品备货货值</div>
-          <div class="metric-value" id="initialStockMetric">—</div>
-          <div class="metric-note" id="initialStockNote">仅算茶叶与加工进货成本</div>
-        </div>
-        <div class="metric tint-amber">
-          <div class="metric-label">启动安全资金池</div>
-          <div class="metric-value" id="launchFundMetric">—</div>
-          <div class="metric-note">首批备货 + 1个月固定与投流</div>
-        </div>
-      </div>
+        <div class="diagnosis" id="decisionBox">请先在「SKU 核算」中录入产品和渠道数据。</div>
 
-      <div class="decision" id="decisionBox">先到“SKU 核算”录入产品和渠道数据。</div>
-
-      <div class="block-head">
-        <h2>SKU 贡献排行与占比</h2>
-        <span>识别利润主力与拖累项</span>
-      </div>
-      <div class="panel">
-        <div class="chart-list" id="contributionChart"></div>
+        <div class="chart-section">
+          <div class="chart-title-row">
+            <h3>SKU 贡献排行与占比</h3>
+            <span>按月贡献总额降序</span>
+          </div>
+          <div class="chart-list" id="contributionChart"></div>
+        </div>
       </div>
     </aside>
   </main>
 
+  <!-- Mobile 4-Tab Bottom Navigation -->
   <nav class="bottom-nav" aria-label="底部导航">
-    <button class="bottom-btn active" data-tab="overview" type="button"><span class="bottom-icon">◈</span><span>经营总览</span></button>
-    <button class="bottom-btn" data-tab="sku" type="button"><span class="bottom-icon">▦</span><span>SKU 核算</span></button>
-    <button class="bottom-btn" data-tab="tools" type="button"><span class="bottom-icon">◎</span><span>压力与方案</span></button>
+    <button class="bottom-btn active" data-mob-tab="overview" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>总览</span>
+    </button>
+    <button class="bottom-btn" data-mob-tab="sku" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span>SKU</span>
+    </button>
+    <button class="bottom-btn" data-mob-tab="costs" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>费用账期</span>
+    </button>
+    <button class="bottom-btn" data-mob-tab="tools" type="button">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <span>压测方案</span>
+    </button>
   </nav>
 
   <!-- Share Poster Modal -->
   <div class="modal-mask" id="posterModal" role="dialog" aria-modal="true" aria-label="经营测算长图">
     <div class="modal-box">
       <div class="modal-head">
-        <span>经营测算长图（长按图片保存或点击下载）</span>
-        <button class="text-btn" id="closePosterBtn" type="button">关闭</button>
+        <span>经营测算长图（长按保存或点击下载）</span>
+        <button class="op-btn" id="closePosterBtn" type="button">关闭</button>
       </div>
       <div class="modal-body">
         <img id="posterPreview" alt="环星茶物经营测算长图">
       </div>
       <div class="modal-foot">
-        <button class="btn-ghost" id="closePosterBtn2" type="button">关闭</button>
-        <button class="btn-primary" id="downloadPosterBtn" type="button">保存 PNG 图片</button>
+        <button class="btn" id="closePosterBtn2" type="button">关闭</button>
+        <button class="btn btn-primary" id="downloadPosterBtn" type="button">保存 PNG 图片</button>
       </div>
     </div>
   </div>
@@ -1004,6 +1199,7 @@
   <script>
     const STORAGE_KEY = 'huanxing-tea-calculator-v2';
     const SCENARIOS_KEY = 'huanxing-tea-scenarios-v2';
+    const THEME_KEY = 'huanxing-tea-theme';
 
     const PRESETS = {
       opc: {
@@ -1087,6 +1283,25 @@
       return Math.round(v).toLocaleString('zh-CN');
     }
 
+    function applyTheme(theme) {
+      const t = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', t === 'light' ? '#ffffff' : '#000000');
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.setTheme === t);
+      });
+      try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    }
+
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
+      return 'dark';
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('huanxing-tea-calculator-v1');
@@ -1128,7 +1343,6 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    /* Core Calculation Engine (Mirrored identically in Miniprogram utils/calc.js) */
     function calcSku(sku, taxRatePct = 0, volFactor = 1, priceFactor = 1, stockMonths = 1.5) {
       const volume = Math.max(0, num(sku.volume) * volFactor);
       const price = Math.max(0, num(sku.price) * priceFactor);
@@ -1142,7 +1356,6 @@
       const gross = volume * (price - teaCost);
       const unitContribution = price - teaCost - fulfilment - price * rate - price * taxRate - other;
       const contribution = volume * unitContribution;
-
       const initialStockUnits = Math.ceil(volume * Math.max(0, num(stockMonths)));
       const initialStockCost = initialStockUnits * teaCost;
 
@@ -1150,17 +1363,11 @@
         id: sku.id,
         name: sku.name || '未命名 SKU',
         channel: sku.channel || '未填渠道',
-        volume,
-        price,
-        teaCost,
-        sales,
-        gross,
+        volume, price, teaCost, sales, gross,
         productCostTotal: volume * teaCost,
         directCostTotal: volume * (teaCost + fulfilment),
-        unitContribution,
-        contribution,
-        initialStockUnits,
-        initialStockCost,
+        unitContribution, contribution,
+        initialStockUnits, initialStockCost,
         grossRate: price > 0 ? (price - teaCost) / price : null,
         contributionRate: sales > 0 ? contribution / sales : null
       };
@@ -1194,17 +1401,12 @@
       const targetSales = contributionRate && contributionRate > 0 ? (fixed + ownerPay + targetProfit) / contributionRate : null;
       const safety = sales > 0 && breakEven !== null ? (sales - breakEven) / sales : null;
 
-      // Refined Cash Occupancy:
-      // Inventory tied up only in tea/processing cost; Receivables tied up in product + fulfilment direct cash out; minus Supplier terms on product cost.
       const invCash = productCostTotal * (num(s.inventoryDays) / 30);
       const recCash = directCostTotal * (num(s.settlementDays) / 30);
       const supCredit = productCostTotal * (num(s.supplierTerms) / 30);
       const cashOccupancy = Math.max(0, invCash + recCash - supCredit);
-
-      // Initial Launch Safety Fund = Initial Stock Cost + 1 month fixed & ad spend
       const launchFund = initialStockCost + fixed;
 
-      // Repurchase impact (within 90 days): repeatRate% of units re-purchase once without adSpend, paying repeatTouchCost/unit
       const repeatRatio = Math.max(0, Math.min(100, num(s.repeatRate))) / 100;
       const repeatTouch = Math.max(0, num(s.repeatTouchCost));
       const repeatUnits = totalUnits * repeatRatio;
@@ -1216,35 +1418,12 @@
       const profitWithRepeat = profit + repeatProfit;
 
       return {
-        rows,
-        activeCount: rows.length,
-        totalUnits,
-        sales,
-        gross,
-        contribution,
-        fixed,
-        adSpend,
-        ownerPay,
-        grossRate,
-        contributionRate,
-        breakEven,
-        breakEvenWithOwner,
-        targetSales,
-        safety,
-        invCash,
-        recCash,
-        supCredit,
-        cashOccupancy,
-        initialStockUnits,
-        initialStockCost,
-        launchFund,
-        repeatRatio,
-        repeatUnits,
-        repeatSales,
-        repeatProfit,
-        profit,
-        profitAfterOwner,
-        profitWithRepeat
+        rows, activeCount: rows.length, totalUnits, sales, gross, contribution,
+        fixed, adSpend, ownerPay, grossRate, contributionRate,
+        breakEven, breakEvenWithOwner, targetSales, safety,
+        invCash, recCash, supCredit, cashOccupancy,
+        initialStockUnits, initialStockCost, launchFund,
+        repeatSales, repeatProfit, profit, profitAfterOwner, profitWithRepeat
       };
     }
 
@@ -1264,7 +1443,7 @@
 
       const heroProfit = document.getElementById('heroProfit');
       heroProfit.textContent = fmtMoney(valid ? m.profit : null);
-      heroProfit.className = 'hero-figure ' + (valid ? (m.profit >= 0 ? 'positive' : 'negative') : '');
+      heroProfit.className = 'hero-figure ' + (valid && m.profit < 0 ? 'negative' : '');
 
       const statusPill = document.getElementById('statusPill');
       const heroStatus = document.getElementById('heroStatus');
@@ -1276,94 +1455,104 @@
         heroStatus.textContent = '贡献率不为正';
       } else if (m.profitAfterOwner >= 0) {
         statusPill.className = 'status-pill positive';
-        heroStatus.textContent = m.ownerPay > 0 ? '已覆盖成本与报酬' : '已过盈亏平衡';
+        heroStatus.textContent = m.ownerPay > 0 ? '覆盖成本与报酬' : '已过盈亏平衡';
       } else if (m.profit >= 0) {
         statusPill.className = 'status-pill';
         heroStatus.textContent = '账面盈利 · 未覆盖报酬';
       } else {
         statusPill.className = 'status-pill negative';
-        heroStatus.textContent = '尚未过盈亏平衡';
+        heroStatus.textContent = '尚未过保本线';
       }
 
       document.getElementById('heroSub').textContent = valid
-        ? `${m.activeCount} 个 SKU · 共 ${fmtInt(m.totalUnits)} 盒 · 毛利率 ${fmtRate(m.grossRate)} · 贡献率 ${fmtRate(m.contributionRate)}`
-        : '按各 SKU 销量加权汇总，避免用平均毛利率掩盖结构风险。';
+        ? `${m.activeCount} 个有效 SKU · ${fmtInt(m.totalUnits)} 盒 · 毛利率 ${fmtRate(m.grossRate)} · 贡献率 ${fmtRate(m.contributionRate)}`
+        : '按各 SKU 销量加权汇总，不以平均值掩盖结构风险。';
 
-      document.getElementById('heroSafety').textContent = valid && m.safety !== null ? fmtRate(m.safety) : '—';
-      document.getElementById('heroAfterOwner').textContent = valid ? fmtMoney(m.profitAfterOwner) : '—';
-      document.getElementById('heroWithRepeat').textContent = valid ? fmtMoney(m.profitWithRepeat) : '—';
+      const safetyEl = document.getElementById('heroSafety');
+      safetyEl.textContent = valid && m.safety !== null ? fmtRate(m.safety) : '—';
+      safetyEl.className = 'hm-val ' + (valid && m.safety !== null && m.safety < 0 ? 'neg' : '');
 
-      document.getElementById('skuCount').textContent = `${state.skus.length} 个 SKU`;
+      const ownerEl = document.getElementById('heroAfterOwner');
+      ownerEl.textContent = valid ? fmtMoney(m.profitAfterOwner) : '—';
+      ownerEl.className = 'hm-val ' + (valid && m.profitAfterOwner < 0 ? 'neg' : '');
+
+      const repEl = document.getElementById('heroWithRepeat');
+      repEl.textContent = valid ? fmtMoney(m.profitWithRepeat) : '—';
+      repEl.className = 'hm-val ' + (valid && m.profitWithRepeat < 0 ? 'neg' : '');
+
+      document.getElementById('skuCountText').textContent = `${state.skus.length} 个 SKU`;
+      document.getElementById('deskSkuCount').textContent = state.skus.length;
+
       document.getElementById('salesMetric').textContent = fmtMoney(valid ? m.sales : null);
       document.getElementById('salesNote').textContent = valid ? `共 ${fmtInt(m.totalUnits)} 盒` : '所有有效 SKU 合计';
       document.getElementById('grossRateMetric').textContent = fmtRate(valid ? m.grossRate : null);
-      document.getElementById('contributionRateMetric').textContent = fmtRate(valid ? m.contributionRate : null);
+
+      const crEl = document.getElementById('contributionRateMetric');
+      crEl.textContent = fmtRate(valid ? m.contributionRate : null);
+      crEl.className = 'kpi-val ' + (valid && m.contributionRate < 0 ? 'neg' : (valid ? 'pos' : ''));
+
       document.getElementById('breakEvenMetric').textContent = fmtMoney(valid ? m.breakEven : null);
       document.getElementById('breakEvenNote').textContent = m.ownerPay > 0 && valid && m.breakEvenWithOwner !== null
-        ? `含个人报酬需 ${fmtMoney(m.breakEvenWithOwner)}`
+        ? `含报酬需 ${fmtMoney(m.breakEvenWithOwner)}`
         : '覆盖固定费用与投流';
       document.getElementById('targetMetric').textContent = fmtMoney(valid ? m.targetSales : null);
-      document.getElementById('targetNote').textContent = m.ownerPay > 0
-        ? '含固定费 + 个人报酬 + 目标净利'
-        : '达到目标月利润所需销售额';
+      document.getElementById('targetNote').textContent = m.ownerPay > 0 ? '含固定费 + 报酬 + 目标净利' : '达到目标净利润所需额';
       document.getElementById('cashMetric').textContent = fmtMoney(valid ? m.cashOccupancy : null);
       document.getElementById('initialStockMetric').textContent = fmtMoney(valid ? m.initialStockCost : null);
       document.getElementById('initialStockNote').textContent = valid
-        ? `按 ${num(state.settings.initialStockMonths)} 个月备货 · 共 ${fmtInt(m.initialStockUnits)} 盒`
-        : '仅算茶叶与加工进货成本';
+        ? `${num(state.settings.initialStockMonths)} 个月 · ${fmtInt(m.initialStockUnits)} 盒`
+        : '仅算茶叶加工进货';
       document.getElementById('launchFundMetric').textContent = fmtMoney(valid ? m.launchFund : null);
 
       document.getElementById('cashBreakdown').innerHTML = `
-        <div class="sub-row"><span>库存囤货占压（仅茶叶/加工成本）</span><span>${fmtMoney(m.invCash)}</span></div>
-        <div class="sub-row"><span>结算/应收在途占压（产品+履约成本）</span><span>${fmtMoney(m.recCash)}</span></div>
-        <div class="sub-row"><span>供应商账期抵减（茶叶/加工成本）</span><span>−${fmtMoney(m.supCredit)}</span></div>
-        <div class="sub-row total"><span>净流动资金占用估算</span><span>${fmtMoney(m.cashOccupancy)}</span></div>
+        <div class="ll-row"><span>库存囤货占压（仅茶叶加工成本）</span><span>${fmtMoney(m.invCash)}</span></div>
+        <div class="ll-row"><span>应收在途占压（产品 + 履约成本）</span><span>${fmtMoney(m.recCash)}</span></div>
+        <div class="ll-row"><span>供应商账期抵减（茶叶加工成本）</span><span>−${fmtMoney(m.supCredit)}</span></div>
+        <div class="ll-row total"><span>净流动资金占用估算</span><span>${fmtMoney(m.cashOccupancy)}</span></div>
       `;
 
       document.getElementById('repeatBreakdown').innerHTML = `
-        <div class="sub-row"><span>90 天复购增量销售额（按 ${num(state.settings.repeatRate)}% 复购）</span><span>${fmtMoney(m.repeatSales)}</span></div>
-        <div class="sub-row"><span>复购净增量利润（免首单投流，扣触达费）</span><span>${fmtMoney(m.repeatProfit)}</span></div>
-        <div class="sub-row total"><span>首月 + 复购合计利润贡献</span><span>${fmtMoney(m.profitWithRepeat)}</span></div>
+        <div class="ll-row"><span>90 天复购增量销售额（按 ${num(state.settings.repeatRate)}%）</span><span>${fmtMoney(m.repeatSales)}</span></div>
+        <div class="ll-row"><span>复购净增量利润（免首单投流）</span><span>${fmtMoney(m.repeatProfit)}</span></div>
+        <div class="ll-row total"><span>首月 + 复购合计利润</span><span>${fmtMoney(m.profitWithRepeat)}</span></div>
       `;
 
       const box = document.getElementById('decisionBox');
       if (!valid) {
-        box.className = 'decision';
-        box.innerHTML = '请先在 <strong>SKU 核算</strong> 中录入至少 1 个销量和价格大于 0 的产品。';
+        box.className = 'diagnosis';
+        box.innerHTML = '<span class="diag-tag">待录入</span>请在「SKU 核算」中录入至少 1 个销量与价格大于 0 的单品。';
       } else if (m.contributionRate <= 0) {
-        box.className = 'decision negative';
-        box.innerHTML = '<strong>警告：</strong>汇总渠道贡献率不为正，卖得越多亏得越多。请立刻检查成交价、包材物流与渠道费率。';
+        box.className = 'diagnosis negative';
+        box.innerHTML = '<span class="diag-tag">结构亏损</span>汇总渠道贡献率不为正，放量会扩大亏损。请优先核查成交价、包材物流与渠道扣点。';
       } else {
         const sorted = [...m.rows].sort((a, b) => a.contributionRate - b.contributionRate);
         const weakest = sorted[0];
         const strongest = sorted[sorted.length - 1];
         if (m.profit >= 0) {
-          box.className = 'decision positive';
-          const safetyStr = m.safety !== null ? `安全边际 <strong>${fmtRate(m.safety)}</strong>（销量最多可承受下跌 ${fmtRate(Math.max(0, m.safety))} 不亏）` : '';
+          box.className = 'diagnosis positive';
           const ownerNote = m.ownerPay > 0 && m.profitAfterOwner < 0
-            ? `；但尚未完全覆盖 ¥${fmtInt(m.ownerPay)} 个人时间报酬（差 ${fmtMoney(-m.profitAfterOwner)}）`
-            : '';
-          box.innerHTML = `<strong>经营正向：</strong>高于保本线 ${fmtMoney(m.sales - m.breakEven)}，${safetyStr}${ownerNote}。利润主力为「${escapeHtml(strongest.name)}」（贡献率 ${fmtRate(strongest.contributionRate)}）；首批启动建议预留约 <strong>${fmtMoney(m.launchFund)}</strong>（含备货与首月开支）。`;
+            ? `；但距覆盖个人报酬还差 <strong>${fmtMoney(-m.profitAfterOwner)}</strong>` : '';
+          box.innerHTML = `<span class="diag-tag">经营正向</span>高于保本线 <strong>${fmtMoney(m.sales - m.breakEven)}</strong>，安全边际 <strong>${fmtRate(m.safety)}</strong>${ownerNote}。主力利润款为「${escapeHtml(strongest.name)}」（贡献率 ${fmtRate(strongest.contributionRate)}），首批启动建议预留 <strong>${fmtMoney(m.launchFund)}</strong>。`;
         } else {
-          box.className = 'decision negative';
-          box.innerHTML = `<strong>未达保本线：</strong>距离盈亏平衡还差 <strong>${fmtMoney(m.breakEven - m.sales)}</strong>。优先核查贡献率最低的「${escapeHtml(weakest.name)}」（单盒留利 ${fmtMoney(weakest.unitContribution)}，贡献率 ${fmtRate(weakest.contributionRate)}），尝试提价、压降包材物流或提高私域复购占比。`;
+          box.className = 'diagnosis negative';
+          box.innerHTML = `<span class="diag-tag">未过保本</span>距盈亏平衡还差 <strong>${fmtMoney(m.breakEven - m.sales)}</strong>。先核查贡献率最低的「${escapeHtml(weakest.name)}」（单盒留利 ${fmtMoney(weakest.unitContribution)}，贡献率 ${fmtRate(weakest.contributionRate)}），评估提价或压降履约成本。`;
         }
       }
 
       const chart = document.getElementById('contributionChart');
       if (!valid) {
-        chart.innerHTML = '<div style="color:var(--mute);font-size:12.5px;text-align:center;padding:8px 0;">录入有效 SKU 后将自动展示各单品利润贡献排行。</div>';
+        chart.innerHTML = '<div style="color:var(--text-3);font-size:12.5px;padding:6px 0;">录入有效 SKU 后将展示利润贡献排行。</div>';
       } else {
         const maxAbs = Math.max(...m.rows.map(r => Math.abs(r.contribution)), 1);
         const totalPos = m.rows.reduce((a, r) => a + Math.max(0, r.contribution), 0);
         const ranked = [...m.rows].sort((a, b) => b.contribution - a.contribution);
         chart.innerHTML = ranked.map(r => {
           const width = Math.max(3, Math.round(Math.abs(r.contribution) / maxAbs * 100));
-          const share = totalPos > 0 && r.contribution > 0 ? `占 ${(r.contribution / totalPos * 100).toFixed(0)}%` : (r.contribution < 0 ? '负贡献' : '0%');
+          const share = totalPos > 0 && r.contribution > 0 ? `${(r.contribution / totalPos * 100).toFixed(0)}%` : (r.contribution < 0 ? '负贡献' : '0%');
           return `<div class="chart-row">
             <div class="chart-meta">
               <div><span class="chart-name">${escapeHtml(r.name)}</span><span class="chart-tag">${escapeHtml(r.channel)}</span></div>
-              <div style="font-weight:700;color:${r.contribution < 0 ? 'var(--red)' : 'var(--pine)'}">${fmtMoney(r.contribution)} <span style="font-weight:400;color:var(--mute);font-size:11px;">(${share} · 贡献率${fmtRate(r.contributionRate)})</span></div>
+              <div class="chart-val ${r.contribution < 0 ? 'neg' : ''}">${fmtMoney(r.contribution)}<span class="chart-sub">${share} · 贡献率 ${fmtRate(r.contributionRate)}</span></div>
             </div>
             <div class="chart-track"><div class="chart-fill ${r.contribution < 0 ? 'negative' : ''}" style="width:${width}%"></div></div>
           </div>`;
@@ -1379,7 +1568,7 @@
       const vf = stress.volPct / 100;
       const pf = 1 + stress.priceDelta / 100;
       const af = 1 + stress.adDelta / 100;
-      document.getElementById('volStressVal').textContent = `${stress.volPct}%${stress.volPct === 100 ? '（当前）' : ''}`;
+      document.getElementById('volStressVal').textContent = `${stress.volPct}%${stress.volPct === 100 ? '（基准）' : ''}`;
       document.getElementById('priceStressVal').textContent = `${stress.priceDelta > 0 ? '+' : ''}${stress.priceDelta}%${stress.priceDelta === 0 ? '（原价）' : ''}`;
       document.getElementById('adStressVal').textContent = `${stress.adDelta > 0 ? '+' : ''}${stress.adDelta}%${stress.adDelta === 0 ? '（不变）' : ''}`;
       const base = calcSummary(state, 1, 1, 1);
@@ -1387,14 +1576,14 @@
       const diff = sim.profit - base.profit;
       document.getElementById('stressResult').innerHTML = `
         <div>
-          <div class="mini-label">情景预计月利润</div>
-          <div class="mini-val ${sim.profit < 0 ? 'neg' : ''}" style="font-size:17px">${fmtMoney(sim.activeCount ? sim.profit : null)}</div>
-          <div class="mini-label" style="margin-top:2px">较基准 ${diff >= 0 ? '+' : ''}${fmtMoney(diff)}</div>
+          <div class="sf-label">情景预计月利润</div>
+          <div class="sf-val ${sim.profit < 0 ? 'neg' : ''}" style="font-size:20px">${fmtMoney(sim.activeCount ? sim.profit : null)}</div>
+          <div class="sf-label" style="margin-top:4px">较基准 ${diff >= 0 ? '+' : ''}${fmtMoney(diff)}</div>
         </div>
         <div>
-          <div class="mini-label">情景安全边际 / 现金占用</div>
-          <div class="mini-val ${sim.safety !== null && sim.safety < 0 ? 'neg' : ''}" style="font-size:15px">${sim.safety !== null ? fmtRate(sim.safety) : '—'} · ${fmtMoney(sim.cashOccupancy)}</div>
-          <div class="mini-label" style="margin-top:2px">情景销售额 ${fmtMoney(sim.sales)}</div>
+          <div class="sf-label">情景安全边际 / 现金占用</div>
+          <div class="sf-val ${sim.safety !== null && sim.safety < 0 ? 'neg' : ''}" style="font-size:17px">${sim.safety !== null ? fmtRate(sim.safety) : '—'} · ${fmtMoney(sim.cashOccupancy)}</div>
+          <div class="sf-label" style="margin-top:4px">情景销售额 ${fmtMoney(sim.sales)}</div>
         </div>
       `;
     }
@@ -1412,7 +1601,7 @@
     function renderSkuList() {
       const list = document.getElementById('skuList');
       if (!state.skus.length) {
-        list.innerHTML = '<div class="panel" style="text-align:center;color:var(--mute);">还没有 SKU，点击下方按钮新增一款茶叶或礼盒。</div>';
+        list.innerHTML = '<div class="surface" style="text-align:center;color:var(--text-3);">暂无 SKU，点击下方新增一款茶叶或礼盒。</div>';
         return;
       }
       const taxPct = num(state.settings.taxRate);
@@ -1422,32 +1611,32 @@
         return `<article class="sku-card" data-sku-id="${escapeHtml(sku.id)}">
           <div class="sku-head">
             <div class="sku-head-left">
-              <div class="sku-badge">${idx + 1}</div>
+              <div class="sku-idx">${idx + 1}</div>
               <div class="sku-title">${escapeHtml(sku.name || '未命名 SKU')}</div>
             </div>
-            <div class="sku-actions">
-              <button class="text-btn" data-action="duplicate" type="button">复制</button>
-              <button class="text-btn danger" data-action="remove" type="button">删除</button>
+            <div class="sku-ops">
+              <button class="op-btn" data-action="duplicate" type="button">复制</button>
+              <button class="op-btn danger" data-action="remove" type="button">删除</button>
             </div>
           </div>
           <div class="field-grid">
             ${fieldHtml('产品名称', 'name', sku.name, '', 'text', '1', 'wide')}
             ${fieldHtml('销售渠道', 'channel', sku.channel, '', 'text', '1')}
             ${fieldHtml('预计月销量', 'volume', sku.volume, '盒', 'number', '1')}
-            ${fieldHtml('实际成交价/盒', 'price', sku.price, '元', 'number', '0.1')}
+            ${fieldHtml('实际成交价 / 盒', 'price', sku.price, '元', 'number', '0.1')}
             ${fieldHtml('茶叶与加工成本', 'teaCost', sku.teaCost, '元', 'number', '0.1')}
-            ${fieldHtml('包材物流售后/盒', 'fulfilment', sku.fulfilment, '元', 'number', '0.1')}
+            ${fieldHtml('包材物流售后 / 盒', 'fulfilment', sku.fulfilment, '元', 'number', '0.1')}
             ${fieldHtml('渠道与支付费率', 'channelRate', sku.channelRate, '%', 'number', '0.1')}
-            ${fieldHtml('其他变动费/盒', 'otherVariable', sku.otherVariable, '元', 'number', '0.1')}
+            ${fieldHtml('其他变动费 / 盒', 'otherVariable', sku.otherVariable, '元', 'number', '0.1')}
           </div>
-          <div class="sku-result">
-            <div><div class="mini-label">产品毛利率</div><div class="mini-val" data-res="grossRate">${fmtRate(cm.grossRate)}</div></div>
-            <div><div class="mini-label">每盒渠道贡献</div><div class="mini-val ${cm.unitContribution < 0 ? 'neg' : ''}" data-res="unitContribution">${fmtMoney(cm.unitContribution)}</div></div>
-            <div><div class="mini-label">渠道贡献率</div><div class="mini-val ${cm.contributionRate !== null && cm.contributionRate < 0 ? 'neg' : ''}" data-res="contributionRate">${fmtRate(cm.contributionRate)}</div></div>
-            <div><div class="mini-label">月贡献总额</div><div class="mini-val ${cm.contribution < 0 ? 'neg' : ''}" data-res="contribution">${fmtMoney(cm.contribution)}</div></div>
+          <div class="sku-footer">
+            <div><div class="sf-label">产品毛利率</div><div class="sf-val" data-res="grossRate">${fmtRate(cm.grossRate)}</div></div>
+            <div><div class="sf-label">每盒渠道贡献</div><div class="sf-val ${cm.unitContribution < 0 ? 'neg' : ''}" data-res="unitContribution">${fmtMoney(cm.unitContribution)}</div></div>
+            <div><div class="sf-label">渠道贡献率</div><div class="sf-val ${cm.contributionRate !== null && cm.contributionRate < 0 ? 'neg' : ''}" data-res="contributionRate">${fmtRate(cm.contributionRate)}</div></div>
+            <div><div class="sf-label">月贡献总额</div><div class="sf-val ${cm.contribution < 0 ? 'neg' : ''}" data-res="contribution">${fmtMoney(cm.contribution)}</div></div>
           </div>
-          <div class="sku-stock-bar" data-res="stockBar">
-            <span>首批备货建议（${stockMonths}个月）：<strong>${fmtInt(cm.initialStockUnits)} 盒</strong></span>
+          <div class="sku-stock-row" data-res="stockBar">
+            <span>首批备货（${stockMonths}个月）：<strong>${fmtInt(cm.initialStockUnits)} 盒</strong></span>
             <span>备货货值：<strong>${fmtMoney(cm.initialStockCost)}</strong></span>
           </div>
         </article>`;
@@ -1458,17 +1647,17 @@
       const stockMonths = num(state.settings.initialStockMonths);
       const cm = calcSku(sku, num(state.settings.taxRate), 1, 1, stockMonths);
       card.querySelector('.sku-title').textContent = sku.name || '未命名 SKU';
-      const setVal = (key, text, neg = false) => {
+      const setVal = (key, text, cls = '') => {
         const el = card.querySelector(`[data-res="${key}"]`);
-        if (el) { el.textContent = text; el.className = 'mini-val' + (neg ? ' neg' : ''); }
+        if (el) { el.textContent = text; el.className = 'sf-val ' + cls; }
       };
       setVal('grossRate', fmtRate(cm.grossRate));
-      setVal('unitContribution', fmtMoney(cm.unitContribution), cm.unitContribution < 0);
-      setVal('contributionRate', fmtRate(cm.contributionRate), cm.contributionRate !== null && cm.contributionRate < 0);
-      setVal('contribution', fmtMoney(cm.contribution), cm.contribution < 0);
+      setVal('unitContribution', fmtMoney(cm.unitContribution), cm.unitContribution < 0 ? 'neg' : '');
+      setVal('contributionRate', fmtRate(cm.contributionRate), cm.contributionRate !== null && cm.contributionRate < 0 ? 'neg' : '');
+      setVal('contribution', fmtMoney(cm.contribution), cm.contribution < 0 ? 'neg' : '');
       const sb = card.querySelector('[data-res="stockBar"]');
       if (sb) {
-        sb.innerHTML = `<span>首批备货建议（${stockMonths}个月）：<strong>${fmtInt(cm.initialStockUnits)} 盒</strong></span><span>备货货值：<strong>${fmtMoney(cm.initialStockCost)}</strong></span>`;
+        sb.innerHTML = `<span>首批备货（${stockMonths}个月）：<strong>${fmtInt(cm.initialStockUnits)} 盒</strong></span><span>备货货值：<strong>${fmtMoney(cm.initialStockCost)}</strong></span>`;
       }
     }
 
@@ -1476,20 +1665,20 @@
       const wrap = document.getElementById('scenarioList');
       const cmp = document.getElementById('compareWrap');
       if (!scenarios.length) {
-        wrap.innerHTML = '<div style="font-size:12px;color:var(--mute);padding:4px 2px;">暂无存档方案。点击上方“保存当前”，即可将不同定价/销量方案并排横向对比。</div>';
+        wrap.innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:4px 0;">暂无存档方案。点击「保存当前」即可将不同定价与销量假设并排横向对比。</div>';
         cmp.style.display = 'none';
         return;
       }
       wrap.innerHTML = scenarios.map(sc => {
         const m = calcSummary(sc.data);
-        return `<div class="scenario-item" data-sc-id="${escapeHtml(sc.id)}">
-          <div class="scenario-meta">
-            <div class="scenario-name">${escapeHtml(sc.name)}</div>
-            <div class="scenario-stats">月销 ${fmtMoney(m.sales)} · 利润 ${fmtMoney(m.profit)} · 安全边际 ${m.safety !== null ? fmtRate(m.safety) : '—'}</div>
+        return `<div class="scenario-row" data-sc-id="${escapeHtml(sc.id)}">
+          <div>
+            <div class="sc-name">${escapeHtml(sc.name)}</div>
+            <div class="sc-meta">月销 ${fmtMoney(m.sales)} · 利润 ${fmtMoney(m.profit)} · 安全边际 ${m.safety !== null ? fmtRate(m.safety) : '—'}</div>
           </div>
-          <div class="sku-actions">
-            <button class="text-btn" data-sc-action="load" type="button">载入</button>
-            <button class="text-btn danger" data-sc-action="delete" type="button">删除</button>
+          <div class="sku-ops">
+            <button class="op-btn" data-sc-action="load" type="button">载入</button>
+            <button class="op-btn danger" data-sc-action="delete" type="button">删除</button>
           </div>
         </div>`;
       }).join('');
@@ -1504,7 +1693,7 @@
             <td>${escapeHtml(r.name)}</td>
             <td>${fmtMoney(r.m.sales)}</td>
             <td>${fmtRate(r.m.contributionRate)}</td>
-            <td style="font-weight:700;color:${r.m.profit < 0 ? 'var(--red)' : 'var(--pine)'}">${fmtMoney(r.m.profit)}</td>
+            <td style="font-weight:650;color:${r.m.profit < 0 ? 'var(--neg)' : 'var(--text-1)'}">${fmtMoney(r.m.profit)}</td>
             <td>${r.m.safety !== null ? fmtRate(r.m.safety) : '—'}</td>
             <td>${fmtMoney(r.m.initialStockCost)}</td>
             <td>${fmtMoney(r.m.cashOccupancy)}</td>
@@ -1513,34 +1702,46 @@
       </table>`;
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        const active = btn.dataset.tab === tab;
+    function switchDesktopTab(tab) {
+      document.querySelectorAll('[data-desk-tab]').forEach(btn => {
+        const active = btn.dataset.deskTab === tab;
         btn.classList.toggle('active', active);
-        if (btn.getAttribute('role') === 'tab') btn.setAttribute('aria-selected', String(active));
+        btn.setAttribute('aria-selected', String(active));
       });
-      document.querySelectorAll('[data-section]').forEach(sec => {
-        sec.classList.toggle('hidden-mobile', sec.dataset.section !== tab);
+      ['sku', 'costs', 'tools'].forEach(id => {
+        const el = document.getElementById('pane-' + id);
+        el.classList.toggle('pane-desktop-visible', id === tab);
+        el.classList.toggle('pane-desktop-hidden', id !== tab);
       });
+    }
+
+    function switchMobileTab(tab) {
+      document.querySelectorAll('[data-mob-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mobTab === tab);
+      });
+      ['overview', 'sku', 'costs', 'tools'].forEach(id => {
+        const el = document.getElementById('pane-' + id);
+        el.classList.toggle('is-active-mobile', id === tab);
+      });
+      if (tab !== 'overview') switchDesktopTab(tab);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function buildTextReport() {
       const m = calcSummary(state);
-      const lines = [
+      return [
         '【环星茶物 · 月度经营测算简报】',
         `月总销售额：${fmtMoney(m.sales)}（共 ${fmtInt(m.totalUnits)} 盒 / ${m.activeCount} 个 SKU）`,
         `预计经营利润：${fmtMoney(m.profit)}${m.ownerPay > 0 ? `（扣个人报酬后 ${fmtMoney(m.profitAfterOwner)}）` : ''}`,
-        `含 90 天复购总利润：${fmtMoney(m.profitWithRepeat)}（复购率 ${num(state.settings.repeatRate)}%）`,
+        `含 90 天复购利润：${fmtMoney(m.profitWithRepeat)}（复购率 ${num(state.settings.repeatRate)}%）`,
         `产品毛利率：${fmtRate(m.grossRate)} ｜ 渠道贡献率：${fmtRate(m.contributionRate)}`,
         `盈亏平衡额：${fmtMoney(m.breakEven)} ｜ 安全边际：${m.safety !== null ? fmtRate(m.safety) : '—'}`,
         `目标利润销售额：${fmtMoney(m.targetSales)}`,
-        `首批备货货值：${fmtMoney(m.initialStockCost)}（${fmtInt(m.initialStockUnits)} 盒）｜ 启动安全资金池：${fmtMoney(m.launchFund)}`,
+        `首批备货货值：${fmtMoney(m.initialStockCost)}（${fmtInt(m.initialStockUnits)} 盒）｜ 启动资金池：${fmtMoney(m.launchFund)}`,
         `流动资金占用：${fmtMoney(m.cashOccupancy)}（囤货 ${fmtMoney(m.invCash)} + 应收 ${fmtMoney(m.recCash)} − 账期 ${fmtMoney(m.supCredit)}）`,
         '--- SKU 明细 ---',
         ...m.rows.map(r => `· ${r.name}（${r.channel}）：${fmtInt(r.volume)}盒 × ¥${r.price}，单盒贡献 ${fmtMoney(r.unitContribution)}（${fmtRate(r.contributionRate)}），月贡献 ${fmtMoney(r.contribution)}`)
-      ];
-      return lines.join('\n');
+      ].join('\n');
     }
 
     async function copyReport() {
@@ -1571,7 +1772,7 @@
         [],
         ['经营汇总', '', m.totalUnits, '', '', '', '', '', fmtRate(m.grossRate), '', fmtRate(m.contributionRate), m.sales.toFixed(2), m.contribution.toFixed(2), m.initialStockUnits, m.initialStockCost.toFixed(2)],
         ['月固定费用', state.settings.fixedCost, '月投流', state.settings.adSpend, '个人报酬', state.settings.ownerPay, '综合税点%', state.settings.taxRate, '90天复购率%', state.settings.repeatRate],
-        ['预计经营利润', m.profit.toFixed(2), '扣报酬结余', m.profitAfterOwner.toFixed(2), '含复购90天利润', m.profitWithRepeat.toFixed(2), '盈亏平衡额', m.breakEven ? m.breakEven.toFixed(2) : '', '安全边际', fmtRate(m.safety), '流动资金占用', m.cashOccupancy.toFixed(2), '启动安全资金池', m.launchFund.toFixed(2)]
+        ['预计经营利润', m.profit.toFixed(2), '扣报酬结余', m.profitAfterOwner.toFixed(2), '含复购90天利润', m.profitWithRepeat.toFixed(2), '盈亏平衡额', m.breakEven ? m.breakEven.toFixed(2) : '', '安全边际', fmtRate(m.safety), '流动资金占用', m.cashOccupancy.toFixed(2), '启动资金池', m.launchFund.toFixed(2)]
       ];
       const csv = '\uFEFF' + [header, ...rows, ...summaryRows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -1580,10 +1781,10 @@
       a.download = `环星茶物经营测算_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('已导出 CSV 表格（Excel 可直接打开）');
+      showToast('已导出 CSV 表格');
     }
 
-    /* Long-Image Share Poster (Pure Offline Canvas 2D) */
+    /* Monochrome Poster Matching Current Theme (Pure Black or Pure White, Zero Gold) */
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -1596,39 +1797,51 @@
 
     function generatePoster() {
       const m = calcSummary(state);
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const P = isLight ? {
+        bg: '#ffffff', card: '#ffffff', sub: '#f7f7f7', line: '#e5e5e5',
+        t1: '#000000', t2: '#525252', t3: '#858585',
+        bar: '#141414', track: '#ececec', pos: '#15803d', neg: '#dc2626'
+      } : {
+        bg: '#000000', card: '#090909', sub: '#101010', line: '#222222',
+        t1: '#ffffff', t2: '#a3a3a3', t3: '#6e6e6e',
+        bar: '#e5e5e5', track: '#1c1c1c', pos: '#4ade80', neg: '#f87171'
+      };
+
       const W = 820;
       const skuCount = Math.max(1, m.rows.length);
-      const H = 690 + skuCount * 74 + 90;
+      const H = 680 + skuCount * 74 + 86;
       const canvas = document.createElement('canvas');
       canvas.width = W * 2;
       canvas.height = H * 2;
       const ctx = canvas.getContext('2d');
       ctx.scale(2, 2);
 
-      // Background
-      ctx.fillStyle = '#fafaf6';
+      ctx.fillStyle = P.bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Top Brand Header
-      ctx.fillStyle = '#152b22';
-      ctx.fillRect(0, 0, W, 118);
-      ctx.fillStyle = '#f7f9f5';
-      ctx.font = '600 28px "Noto Serif SC", "Songti SC", Georgia, serif';
-      ctx.fillText('环星茶物 · 月度经营测算账本', 36, 56);
-      ctx.fillStyle = 'rgba(247,249,245,0.75)';
-      ctx.font = '14px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText(`生成日期：${new Date().toISOString().slice(0, 10)}   ·   共 ${m.activeCount} 个有效 SKU   ·   总销量 ${fmtInt(m.totalUnits)} 盒`, 36, 88);
+      ctx.fillStyle = P.t1;
+      ctx.font = '600 24px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText('环星茶物 CIRCSTAR · 经营账本', 36, 56);
+      ctx.fillStyle = P.t3;
+      ctx.font = '13px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(`${new Date().toISOString().slice(0, 10)}   ·   ${m.activeCount} 个 SKU   ·   月销 ${fmtInt(m.totalUnits)} 盒`, 36, 84);
+      ctx.fillStyle = P.line;
+      ctx.fillRect(36, 106, W - 72, 1);
 
-      // Hero Profit Card
-      roundRect(ctx, 32, 140, W - 64, 152, 18);
-      ctx.fillStyle = '#1d3a2f';
+      roundRect(ctx, 36, 128, W - 72, 156, 14);
+      ctx.fillStyle = P.card;
       ctx.fill();
-      ctx.fillStyle = 'rgba(247,249,245,0.74)';
-      ctx.font = '14px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
-      ctx.fillText('本月预计经营利润（扣固定费、投流与税点）', 58, 174);
-      ctx.fillStyle = m.profit >= 0 ? '#d8fbe3' : '#ffd2cd';
-      ctx.font = '600 46px "Noto Serif SC", Georgia, serif';
-      ctx.fillText(fmtMoney(m.activeCount ? m.profit : null), 58, 228);
+      ctx.strokeStyle = P.line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = P.t2;
+      ctx.font = '13px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('本月预计经营利润（扣固定费、投流与税点）', 60, 162);
+      ctx.fillStyle = m.profit >= 0 ? P.t1 : P.neg;
+      ctx.font = '600 46px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(fmtMoney(m.activeCount ? m.profit : null), 60, 216);
 
       const minis = [
         ['安全边际率', m.safety !== null ? fmtRate(m.safety) : '—'],
@@ -1636,96 +1849,96 @@
         ['含 90 天复购利润', fmtMoney(m.activeCount ? m.profitWithRepeat : null)]
       ];
       minis.forEach(([lbl, val], i) => {
-        const mx = 58 + i * 240;
-        ctx.fillStyle = 'rgba(247,249,245,0.68)';
+        const mx = 60 + i * 240;
+        ctx.fillStyle = P.t3;
         ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(lbl, mx, 258);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 17px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(val, mx, 280);
+        ctx.fillText(lbl, mx, 246);
+        ctx.fillStyle = P.t1;
+        ctx.font = '600 17px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(val, mx, 268);
       });
 
-      // 8 KPI Cards (2 rows × 4 cols)
       const kpis = [
-        ['月总销售额', fmtMoney(m.sales), '#ffffff'],
-        ['综合产品毛利率', fmtRate(m.grossRate), '#edf1ea'],
-        ['加权渠道贡献率', fmtRate(m.contributionRate), '#eaf5ee'],
-        ['盈亏平衡销售额', fmtMoney(m.breakEven), '#ffffff'],
-        ['目标利润销售额', fmtMoney(m.targetSales), '#fbf4e6'],
-        ['流动资金占用', fmtMoney(m.cashOccupancy), '#ffffff'],
-        ['首批备货货值', fmtMoney(m.initialStockCost), '#edf1ea'],
-        ['启动安全资金池', fmtMoney(m.launchFund), '#fbf4e6']
+        ['月总销售额', fmtMoney(m.sales), P.t1],
+        ['综合产品毛利率', fmtRate(m.grossRate), P.t1],
+        ['加权渠道贡献率', fmtRate(m.contributionRate), m.contributionRate < 0 ? P.neg : P.pos],
+        ['盈亏平衡销售额', fmtMoney(m.breakEven), P.t1],
+        ['目标利润销售额', fmtMoney(m.targetSales), P.t1],
+        ['流动资金占用', fmtMoney(m.cashOccupancy), P.t1],
+        ['首批备货货值', fmtMoney(m.initialStockCost), P.t1],
+        ['启动安全资金池', fmtMoney(m.launchFund), P.t1]
       ];
-      const cardW = (W - 64 - 36) / 4;
-      kpis.forEach(([lbl, val, bg], idx) => {
-        const col = idx % 4, row = Math.floor(idx / 4);
-        const cx = 32 + col * (cardW + 12), cy = 312 + row * 94;
-        roundRect(ctx, cx, cy, cardW, 82, 12);
-        ctx.fillStyle = bg;
-        ctx.fill();
-        ctx.strokeStyle = '#d3dcd3';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = '#5d6e66';
+      const cellW = (W - 72) / 4;
+      roundRect(ctx, 36, 304, W - 72, 174, 14);
+      ctx.fillStyle = P.card;
+      ctx.fill();
+      ctx.strokeStyle = P.line;
+      ctx.stroke();
+
+      ctx.fillStyle = P.line;
+      ctx.fillRect(36, 391, W - 72, 1);
+      for (let c = 1; c < 4; c++) ctx.fillRect(36 + c * cellW, 304, 1, 174);
+
+      kpis.forEach(([lbl, val, col], idx) => {
+        const c = idx % 4, r = Math.floor(idx / 4);
+        const cx = 36 + c * cellW, cy = 304 + r * 87;
+        ctx.fillStyle = P.t3;
         ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(lbl, cx + 14, cy + 28);
-        ctx.fillStyle = '#152b22';
-        ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(val, cx + 14, cy + 60);
+        ctx.fillText(lbl, cx + 16, cy + 30);
+        ctx.fillStyle = col;
+        ctx.font = '600 20px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(val, cx + 16, cy + 62);
       });
 
-      // Fixed cost & cash line
-      roundRect(ctx, 32, 514, W - 64, 58, 12);
-      ctx.fillStyle = '#edf1ea';
+      roundRect(ctx, 36, 498, W - 72, 50, 10);
+      ctx.fillStyle = P.sub;
       ctx.fill();
-      ctx.fillStyle = '#1a2923';
+      ctx.strokeStyle = P.line;
+      ctx.stroke();
+      ctx.fillStyle = P.t2;
       ctx.font = '13px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(`固定费 ${fmtMoney(state.settings.fixedCost)} ｜ 投流 ${fmtMoney(state.settings.adSpend)} ｜ 个人报酬 ${fmtMoney(state.settings.ownerPay)} ｜ 税点 ${num(state.settings.taxRate)}% ｜ 复购率 ${num(state.settings.repeatRate)}%`, 48, 548);
+      ctx.fillText(`固定费 ${fmtMoney(state.settings.fixedCost)}  ·  投流 ${fmtMoney(state.settings.adSpend)}  ·  个人报酬 ${fmtMoney(state.settings.ownerPay)}  ·  税点 ${num(state.settings.taxRate)}%  ·  复购 ${num(state.settings.repeatRate)}%`, 52, 528);
 
-      // SKU Breakdown & Bars
-      ctx.fillStyle = '#152b22';
-      ctx.font = '600 18px "Noto Serif SC", "Songti SC", serif';
-      ctx.fillText('各 SKU 贡献结构排行', 34, 610);
+      ctx.fillStyle = P.t1;
+      ctx.font = '600 16px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText('SKU 贡献结构排行', 36, 590);
 
       const ranked = [...m.rows].sort((a, b) => b.contribution - a.contribution);
       const maxAbs = Math.max(...ranked.map(r => Math.abs(r.contribution)), 1);
       ranked.forEach((r, i) => {
-        const y = 630 + i * 74;
-        roundRect(ctx, 32, y, W - 64, 64, 12);
-        ctx.fillStyle = '#ffffff';
+        const y = 610 + i * 74;
+        roundRect(ctx, 36, y, W - 72, 62, 10);
+        ctx.fillStyle = P.card;
         ctx.fill();
-        ctx.strokeStyle = '#e0e7e0';
+        ctx.strokeStyle = P.line;
         ctx.stroke();
 
-        ctx.fillStyle = '#152b22';
-        ctx.font = '700 14px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(`${i + 1}. ${r.name}  [${r.channel}]`, 48, y + 25);
-
-        ctx.fillStyle = '#5d6e66';
+        ctx.fillStyle = P.t1;
+        ctx.font = '600 14px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${i + 1}. ${r.name}  ·  ${r.channel}`, 52, y + 24);
+        ctx.fillStyle = P.t3;
         ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(`${fmtInt(r.volume)}盒 × ¥${r.price}  ·  毛利率 ${fmtRate(r.grossRate)}  ·  单盒贡献 ${fmtMoney(r.unitContribution)}  ·  首批备货 ${fmtInt(r.initialStockUnits)}盒`, 48, y + 46);
+        ctx.fillText(`${fmtInt(r.volume)}盒 × ¥${r.price}  ·  毛利率 ${fmtRate(r.grossRate)}  ·  单盒贡献 ${fmtMoney(r.unitContribution)}  ·  备货 ${fmtInt(r.initialStockUnits)}盒`, 52, y + 45);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = r.contribution < 0 ? '#9c3d35' : '#152b22';
-        ctx.font = '700 16px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(`月贡献 ${fmtMoney(r.contribution)} (${fmtRate(r.contributionRate)})`, W - 48, y + 26);
+        ctx.fillStyle = r.contribution < 0 ? P.neg : P.t1;
+        ctx.font = '600 15px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(`${fmtMoney(r.contribution)} (${fmtRate(r.contributionRate)})`, W - 52, y + 25);
         ctx.textAlign = 'left';
 
-        // Mini bar
-        const barX = W - 260, barW = 212;
-        roundRect(ctx, barX, y + 38, barW, 8, 4);
-        ctx.fillStyle = '#edf1ea';
+        const barX = W - 260, barW = 208;
+        roundRect(ctx, barX, y + 38, barW, 5, 3);
+        ctx.fillStyle = P.track;
         ctx.fill();
         const fillW = Math.max(6, Math.round(Math.abs(r.contribution) / maxAbs * barW));
-        roundRect(ctx, barX, y + 38, fillW, 8, 4);
-        ctx.fillStyle = r.contribution < 0 ? '#9c3d35' : '#365c52';
+        roundRect(ctx, barX, y + 38, fillW, 5, 3);
+        ctx.fillStyle = r.contribution < 0 ? P.neg : P.bar;
         ctx.fill();
       });
 
-      // Footer
-      ctx.fillStyle = '#7a8a82';
+      ctx.fillStyle = P.t3;
       ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText('环星茶物 CIRCSTAR · 多 SKU 经营计算器（按实际成交口径实时测算）', 34, H - 30);
+      ctx.fillText('环星茶物 CIRCSTAR · 多 SKU 经营计算器', 36, H - 28);
 
       lastPosterUrl = canvas.toDataURL('image/png');
       document.getElementById('posterPreview').src = lastPosterUrl;
@@ -1741,8 +1954,12 @@
       showToast('长图已保存');
     }
 
-    /* Bindings */
-    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    /* Event Bindings */
+    document.querySelectorAll('[data-set-theme]').forEach(btn => btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.setTheme);
+    }));
+    document.querySelectorAll('[data-desk-tab]').forEach(btn => btn.addEventListener('click', () => switchDesktopTab(btn.dataset.deskTab)));
+    document.querySelectorAll('[data-mob-tab]').forEach(btn => btn.addEventListener('click', () => switchMobileTab(btn.dataset.mobTab)));
 
     document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
       const key = btn.dataset.preset;
@@ -1861,10 +2078,11 @@
     document.getElementById('closePosterBtn').addEventListener('click', () => document.getElementById('posterModal').classList.remove('open'));
     document.getElementById('closePosterBtn2').addEventListener('click', () => document.getElementById('posterModal').classList.remove('open'));
     document.getElementById('posterModal').addEventListener('click', e => { if (e.target.id === 'posterModal') e.currentTarget.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('posterModal').classList.remove('open'); });
     document.getElementById('printBtn').addEventListener('click', () => window.print());
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state, scenarios }, null, 2);
+      const payload = JSON.stringify({ version: 4, exportedAt: new Date().toISOString(), state, scenarios }, null, 2);
       const blob = new Blob([payload], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1901,7 +2119,7 @@
       e.target.value = '';
     });
 
-    // Init
+    applyTheme(loadTheme());
     renderSkuList();
     renderOverview();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

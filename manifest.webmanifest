@@ -5,8 +5,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#fafaf6",
-  "theme_color": "#152b22",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "description": "环星茶物多 SKU 经营利润、盈亏平衡、安全边际与现金占用计算器",
   "icons": [
     {
