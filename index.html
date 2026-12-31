@@ -772,9 +772,88 @@
       .topbar-actions .hide-xs { display: none; }
       .sum-big { font-size: 34px; }
     }
+
+    /* Private Passcode Lock Screen */
+    body.is-locked #appRoot { display: none !important; }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--bg);
+      color: var(--t1);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    body.is-locked .lock-screen { display: flex; }
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--s1);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 24px 24px;
+      text-align: center;
+    }
+    .lock-logo {
+      width: 56px;
+      height: 44px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      display: block;
+      filter: invert(1) grayscale(1) contrast(1.12);
+      mix-blend-mode: screen;
+    }
+    [data-theme="light"] .lock-logo {
+      filter: grayscale(1) contrast(1.12);
+      mix-blend-mode: multiply;
+    }
+    .lock-title { font-size: 16px; font-weight: 650; letter-spacing: 0.02em; }
+    .lock-sub { margin-top: 6px; font-size: 12.5px; color: var(--t3); }
+    .lock-form { margin-top: 20px; display: grid; gap: 10px; }
+    .lock-form input {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--line-s);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--t1);
+      font-size: 15px;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+    .lock-form input:focus { border-color: var(--t1); }
+    .lock-form button {
+      width: 100%;
+      height: 42px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--inv-bg);
+      color: var(--inv-t);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .lock-form button:hover { background: var(--inv-hover); }
+    .lock-err { min-height: 18px; margin-top: 8px; font-size: 12px; color: var(--neg); }
   </style>
 </head>
-<body>
+<body class="is-locked">
+  <div class="lock-screen" id="lockScreen" aria-label="专属访问验证">
+    <div class="lock-card">
+      <img class="lock-logo" src="./logo.png" alt="环星茶物">
+      <div class="lock-title">环星茶物 · 私人账本</div>
+      <div class="lock-sub">仅限本人访问 · 输对一次本机自动记住</div>
+      <form class="lock-form" id="lockForm">
+        <input id="lockInput" type="password" placeholder="请输入访问口令" autocomplete="current-password" autofocus>
+        <button type="submit">解锁进入</button>
+      </form>
+      <div class="lock-err" id="lockErr" role="alert"></div>
+    </div>
+  </div>
+
+  <div id="appRoot">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -787,6 +866,9 @@
           <button class="theme-opt" data-set-theme="light" type="button">纯白</button>
         </div>
         <button class="btn hide-xs" id="copyReportBtn" type="button">复制简报</button>
+        <button class="btn" id="lockNowBtn" type="button" title="立即锁定页面" aria-label="立即锁定页面" style="padding:0 9px;">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
         <button class="btn btn-primary" id="sharePosterBtn" type="button">长图</button>
       </div>
     </div>
@@ -1050,8 +1132,96 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
 
   <script>
+    /* Private Lock Screen (Salted Pure-JS SHA-256 — works on https:// and file://) */
+    const LOCK_SALT = 'huanxing-lock-v1:';
+    const LOCK_HASH = '2196e02316f4edd9dcc15e077a9fc7628a26782878b8345785d52e5c6cec0e32';
+    const UNLOCK_KEY = 'huanxing-tea-unlock-v1';
+
+    function sha256Hex(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      const bytes = [];
+      for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) bytes.push(0);
+      for (let i = 7; i >= 0; i--) bytes.push((bitLen / Math.pow(2, i * 8)) & 0xff);
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+      const W = new Array(64);
+      for (let off = 0; off < bytes.length; off += 64) {
+        for (let i = 0; i < 16; i++) {
+          W[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+          const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + W[i]) | 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H = [(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+    }
+
+    function checkAlreadyUnlocked() {
+      try {
+        if (localStorage.getItem(UNLOCK_KEY) === LOCK_HASH) {
+          document.body.classList.remove('is-locked');
+          return true;
+        }
+      } catch (e) {}
+      document.body.classList.add('is-locked');
+      return false;
+    }
+
+    document.getElementById('lockForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('lockInput');
+      const err = document.getElementById('lockErr');
+      const val = inp.value.trim();
+      if (sha256Hex(LOCK_SALT + val) === LOCK_HASH) {
+        try { localStorage.setItem(UNLOCK_KEY, LOCK_HASH); } catch (ex) {}
+        document.body.classList.remove('is-locked');
+        inp.value = '';
+        err.textContent = '';
+      } else {
+        err.textContent = '口令不正确，请重试';
+        inp.select();
+      }
+    });
+
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+      document.body.classList.add('is-locked');
+      document.getElementById('lockErr').textContent = '';
+      document.getElementById('lockInput').value = '';
+      document.getElementById('lockInput').focus();
+    });
+
+    checkAlreadyUnlocked();
+
     const DRAFTS_KEY = 'huanxing-tea-drafts-v5';
     const ACTIVE_KEY = 'huanxing-tea-active-v5';
     const SCENARIOS_KEY = 'huanxing-tea-scenarios-v2';
