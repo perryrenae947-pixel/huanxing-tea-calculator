@@ -1,4 +1,4 @@
-const CACHE_NAME = 'huanxing-tea-calculator-v9-skills';
+const CACHE_NAME = 'huanxing-tea-calculator-v10-minimal-ui';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './logo.png'];
 
 self.addEventListener('install', event => {

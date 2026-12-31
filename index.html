@@ -144,31 +144,28 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 
-    .theme-switch {
-      display: inline-flex;
-      padding: 3px;
-      height: 32px;
-      border-radius: 999px;
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
       border: 1px solid var(--line-s);
-      background: var(--s2);
-      gap: 2px;
+      background: var(--s1);
+      color: var(--t1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
-    .theme-opt {
-      height: 24px;
-      padding: 0 10px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--t3);
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .theme-opt.active { background: var(--inv-bg); color: var(--inv-t); font-weight: 600; }
+    .icon-btn:hover { background: var(--s3); }
+    .icon-btn:active { transform: scale(0.95); }
 
     .btn {
-      height: 32px;
+      height: 34px;
       padding: 0 11px;
       border-radius: 8px;
       border: 1px solid var(--line-s);
@@ -180,6 +177,8 @@
       align-items: center;
       gap: 5px;
       white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     .btn:hover { background: var(--s3); }
     .btn-primary {
@@ -236,6 +235,34 @@
       color: var(--inv-t);
       font-weight: 600;
     }
+    .chip-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      margin-left: 2px;
+      border-radius: 50%;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.72;
+    }
+    .chip-del:hover { opacity: 1; background: rgba(128,128,128,0.25); }
+    .chip-add {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px dashed var(--line-s);
+      background: transparent;
+      color: var(--t2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      touch-action: manipulation;
+    }
+    .chip-add:hover { border-color: var(--t1); color: var(--t1); }
     .saved-dot {
       width: 5px;
       height: 5px;
@@ -539,11 +566,28 @@
       padding: 10px 12px;
       border-top: 1px solid var(--line);
       display: flex;
+      align-items: center;
       gap: 8px;
       background: var(--bg);
     }
+    .chat-gear-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--line-s);
+      border-radius: 9px;
+      background: var(--s1);
+      color: var(--t2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      touch-action: manipulation;
+    }
+    .chat-gear-btn:hover, .chat-gear-btn.active { border-color: var(--t1); color: var(--t1); }
     .chat-input-bar input {
       flex: 1;
+      min-width: 0;
       height: 38px;
       padding: 0 12px;
       border: 1px solid var(--line-s);
@@ -566,14 +610,22 @@
     }
     .chat-send:hover { background: var(--inv-hover); }
 
-    /* Optional LLM API Settings Drawer inside Chat */
+    /* Hidden LLM API & Chat Settings Drawer (Toggled via discreet gear icon) */
     .api-drawer {
       display: none;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
       background: var(--s2);
       gap: 8px;
       flex-direction: column;
+    }
+    .api-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--t2);
     }
     .api-drawer.open { display: flex; }
     .api-drawer input {
@@ -922,16 +974,16 @@
         <div class="brand-title">经营计算器</div>
       </div>
       <div class="topbar-actions">
-        <div class="theme-switch" role="group" aria-label="纯黑纯白切换">
-          <button class="theme-opt active" data-set-theme="dark" type="button">纯黑</button>
-          <button class="theme-opt" data-set-theme="light" type="button">纯白</button>
-        </div>
+        <button class="icon-btn" id="themeToggleBtn" type="button" title="切换纯黑/纯白" aria-label="切换纯黑/纯白">
+          <svg class="ico" id="themeSunIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.98" y2="5.98"/><line x1="18.02" y1="18.02" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.98" y2="18.02"/><line x1="18.02" y1="5.98" x2="19.78" y2="4.22"/></svg>
+          <svg class="ico" id="themeMoonIcon" viewBox="0 0 24 24" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <button class="btn" id="openSyncBtn" type="button" title="手机电脑自动云同步">
           <span class="sync-dot" id="syncDot"></span>
           <span>云同步</span>
         </button>
         <button class="btn hide-xs" id="copyReportBtn" type="button">复制简报</button>
-        <button class="btn" id="lockNowBtn" type="button" title="立即锁定页面" aria-label="立即锁定页面" style="padding:0 9px;">
+        <button class="icon-btn" id="lockNowBtn" type="button" title="立即锁定页面" aria-label="立即锁定页面">
           <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </button>
         <button class="btn btn-primary" id="sharePosterBtn" type="button">长图</button>
@@ -941,14 +993,7 @@
 
   <div class="ledger-bar">
     <div class="ledger-bar-inner">
-      <div class="chip-scroll" id="ledgerChips" aria-label="账本模板切换">
-        <span class="chip-label">账本</span>
-        <button class="chip" data-preset="opc" type="button">一人起步</button>
-        <button class="chip" data-preset="gift" type="button">礼盒定制</button>
-        <button class="chip" data-preset="growth" type="button">团队版</button>
-        <button class="chip" data-preset="crossborder" type="button">跨境出海</button>
-        <button class="chip" data-preset="blank" type="button">空白账本</button>
-      </div>
+      <div class="chip-scroll" id="ledgerChips" aria-label="账本切换"></div>
       <button class="reset-link" id="clearCurrentBtn" type="button" title="把当前账本全部数字清零">清零</button>
     </div>
   </div>
@@ -1126,21 +1171,15 @@
         </div>
       </div>
 
-      <!-- Interactive Business Advisor Chat Window -->
+      <!-- Interactive Business Advisor Chat Window (Header hidden for pure reading space) -->
       <section class="chat-panel mob-hide" id="pane-chat" aria-label="经营顾问对话窗口">
-        <div class="chat-head">
-          <div>
-            <div class="chat-head-title">茶叶经营顾问 · 实时问答</div>
-            <div class="chat-head-sub" id="chatModeSub">已读取你当前账本，免费离线现算给方案</div>
-          </div>
-          <div style="display:flex;gap:6px;flex:none;">
-            <button class="btn" id="clearChatBtn" type="button" style="height:28px;font-size:11.5px;">清空</button>
-            <button class="btn" id="toggleApiBtn" type="button" style="height:28px;font-size:11.5px;">接入 AI</button>
-          </div>
-        </div>
+        <div class="chat-messages" id="chatMessages"></div>
 
         <div class="api-drawer" id="apiDrawer">
-          <small>可选：默认用内置算账专家（免费秒回）。如需接 DeepSeek 等大模型，填入参数（仅存本机，模型名需全小写）：</small>
+          <div class="api-drawer-top">
+            <span id="chatModeSub">已读取当前账本（内置免费顾问）</span>
+            <button class="op-btn danger" id="clearChatBtn" type="button">清空聊天</button>
+          </div>
           <div class="api-presets">
             <span style="font-size:11px;color:var(--t3);">快捷填充：</span>
             <button class="api-preset-btn" type="button" data-api-preset="deepseek-chat">DeepSeek · deepseek-chat</button>
@@ -1157,8 +1196,6 @@
           </div>
         </div>
 
-        <div class="chat-messages" id="chatMessages"></div>
-
         <div class="quick-prompts" aria-label="快捷提问">
           <button class="q-chip" data-q="我现在能赚钱吗？哪款茶拖后腿？" type="button">哪款茶拖后腿？</button>
           <button class="q-chip" data-q="我想一个月净赚 30000 元，具体怎么做到？" type="button">想月赚3万怎么办？</button>
@@ -1168,6 +1205,9 @@
         </div>
 
         <form class="chat-input-bar" id="chatForm">
+          <button class="chat-gear-btn" id="toggleApiBtn" type="button" title="AI 接口设置 / 清空聊天" aria-label="AI 接口设置与清空聊天">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
           <input id="chatInput" type="text" placeholder="直接问，比如：想月赚5万怎么调价？卖多少钱不亏？" autocomplete="off">
           <button class="chat-send" type="submit">提问</button>
         </form>
@@ -1332,6 +1372,7 @@
 
     const DRAFTS_KEY = 'huanxing-tea-drafts-v5';
     const ACTIVE_KEY = 'huanxing-tea-active-v5';
+    const LEDGER_LIST_KEY = 'huanxing-tea-ledgers-v6';
     const SCENARIOS_KEY = 'huanxing-tea-scenarios-v2';
     const THEME_KEY = 'huanxing-tea-theme';
     const API_KEY_STORE = 'huanxing-tea-llm-cfg';
@@ -1340,69 +1381,35 @@
     const LOCAL_META_KEY = 'huanxing-tea-meta-v1';
     const GIST_FILENAME = 'huanxing-tea-sync.json';
 
-    const PRESETS = {
-      opc: {
-        label: '一人起步',
-        settings: {
-          fixedCost: 3000, adSpend: 2000, ownerPay: 8000, targetProfit: 15000,
-          taxRate: 1, initialStockMonths: 1.5, repeatRate: 25, repeatTouchCost: 4,
-          inventoryDays: 45, settlementDays: 7, supplierTerms: 15
-        },
-        skus: [
-          { id: 'lj-box', name: '明前龙井礼盒', channel: '微信私域', volume: 80, price: 228, teaCost: 78, fulfilment: 18, channelRate: 0.006, otherVariable: 4 },
-          { id: 'daily-bag', name: '日常口粮茶', channel: '小红书/电商', volume: 180, price: 89, teaCost: 28, fulfilment: 10, channelRate: 0.08, otherVariable: 2 },
-          { id: 'corp-gift', name: '企业定制礼盒', channel: '企业团购', volume: 100, price: 128, teaCost: 44, fulfilment: 12, channelRate: 0.02, otherVariable: 3 }
-        ]
-      },
-      gift: {
-        label: '礼盒定制',
-        settings: {
-          fixedCost: 5000, adSpend: 3000, ownerPay: 10000, targetProfit: 30000,
-          taxRate: 3, initialStockMonths: 1, repeatRate: 30, repeatTouchCost: 6,
-          inventoryDays: 30, settlementDays: 30, supplierTerms: 15
-        },
-        skus: [
-          { id: 'mid-gift', name: '节礼定制茶盒', channel: '企业直客', volume: 300, price: 198, teaCost: 68, fulfilment: 22, channelRate: 0.02, otherVariable: 5 },
-          { id: 'design-fee', name: '包装视觉设计费', channel: '设计服务', volume: 2, price: 8000, teaCost: 1200, fulfilment: 300, channelRate: 0.01, otherVariable: 0 }
-        ]
-      },
-      growth: {
-        label: '团队版',
-        settings: {
-          fixedCost: 260000, adSpend: 30000, ownerPay: 0, targetProfit: 100000,
-          taxRate: 0, initialStockMonths: 1.5, repeatRate: 20, repeatTouchCost: 5,
-          inventoryDays: 45, settlementDays: 15, supplierTerms: 30
-        },
-        skus: [
-          { id: 'gift', name: '高端礼盒', channel: '私域', volume: 500, price: 299, teaCost: 105, fulfilment: 18, channelRate: 0.03, otherVariable: 5 },
-          { id: 'daily', name: '日常口粮茶', channel: '电商', volume: 1800, price: 99, teaCost: 35, fulfilment: 12, channelRate: 0.12, otherVariable: 3 },
-          { id: 'group', name: '企业团购', channel: '团购', volume: 1200, price: 78, teaCost: 28, fulfilment: 8, channelRate: 0.05, otherVariable: 2 }
-        ]
-      },
-      crossborder: {
-        label: '跨境出海',
-        settings: {
-          fixedCost: 1500, adSpend: 6000, ownerPay: 8000, targetProfit: 12000,
-          taxRate: 4, initialStockMonths: 1.5, repeatRate: 20, repeatTouchCost: 10,
-          inventoryDays: 45, settlementDays: 14, supplierTerms: 0
-        },
-        skus: [
-          { id: 'sg-duo', name: '双袋装（折人民币）', channel: '海外独立站', volume: 100, price: 259, teaCost: 56, fulfilment: 87, channelRate: 0.07, otherVariable: 10 },
-          { id: 'sg-ws', name: '海外茶店整箱供货', channel: '海外批发', volume: 5, price: 3240, teaCost: 1400, fulfilment: 690, channelRate: 0.03, otherVariable: 65 }
-        ]
-      },
-      blank: {
-        label: '空白账本',
-        settings: {
-          fixedCost: 0, adSpend: 0, ownerPay: 0, targetProfit: 0,
-          taxRate: 0, initialStockMonths: 1, repeatRate: 0, repeatTouchCost: 0,
-          inventoryDays: 30, settlementDays: 7, supplierTerms: 0
-        },
-        skus: [
-          { id: 'sku-init', name: '我的第一款茶', channel: '微信私域', volume: 50, price: 128, teaCost: 40, fulfilment: 12, channelRate: 0.01, otherVariable: 0 }
-        ]
-      }
+    const DEFAULT_SETTINGS = {
+      fixedCost: 0, adSpend: 0, ownerPay: 0, targetProfit: 0,
+      taxRate: 0, initialStockMonths: 1, repeatRate: 0, repeatTouchCost: 0,
+      inventoryDays: 0, settlementDays: 0, supplierTerms: 0
     };
+
+    const MAIN_DEFAULT_LEDGER = {
+      settings: {
+        fixedCost: 3000, adSpend: 2000, ownerPay: 8000, targetProfit: 15000,
+        taxRate: 1, initialStockMonths: 1.5, repeatRate: 25, repeatTouchCost: 4,
+        inventoryDays: 45, settlementDays: 7, supplierTerms: 15
+      },
+      skus: [
+        { id: 'lj-box', name: '明前龙井礼盒', channel: '微信私域', volume: 80, price: 228, teaCost: 78, fulfilment: 18, channelRate: 0.006, otherVariable: 4 },
+        { id: 'daily-bag', name: '日常口粮茶', channel: '小红书/电商', volume: 180, price: 89, teaCost: 28, fulfilment: 10, channelRate: 0.08, otherVariable: 2 },
+        { id: 'corp-gift', name: '企业定制礼盒', channel: '企业团购', volume: 100, price: 128, teaCost: 44, fulfilment: 12, channelRate: 0.02, otherVariable: 3 }
+      ],
+      modified: false
+    };
+
+    function createBlankLedgerData() {
+      return {
+        settings: deepCopy(DEFAULT_SETTINGS),
+        skus: [
+          { id: 'sku-' + Date.now() + '-' + Math.floor(Math.random() * 1000), name: '', channel: '', volume: 0, price: 0, teaCost: 0, fulfilment: 0, channelRate: 0, otherVariable: 0 }
+        ],
+        modified: true
+      };
+    }
 
     const deepCopy = o => JSON.parse(JSON.stringify(o));
     const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -1411,33 +1418,50 @@
     const fmtRate = v => (v === null || v === undefined || !Number.isFinite(v)) ? '—' : (v * 100).toFixed(1) + '%';
     const fmtInt = v => (v === null || v === undefined || !Number.isFinite(v)) ? '—' : Math.round(v).toLocaleString('zh-CN');
 
-    /* Per-template Draft Storage: Switching templates NEVER loses edits! */
-    function loadDrafts() {
-      let drafts = {};
-      try { drafts = JSON.parse(localStorage.getItem(DRAFTS_KEY)) || {}; } catch (e) {}
-      // Migrate previous single-state edits if present
-      try {
-        const legacy = JSON.parse(localStorage.getItem('huanxing-tea-calculator-v2'));
-        if (legacy && legacy.settings && Array.isArray(legacy.skus) && !drafts[legacy.preset || 'opc']) {
-          const k = PRESETS[legacy.preset] ? legacy.preset : 'opc';
-          drafts[k] = { settings: { ...PRESETS[k].settings, ...legacy.settings }, skus: legacy.skus, modified: true };
-        }
-      } catch (e) {}
-      Object.keys(PRESETS).forEach(k => {
-        if (!drafts[k] || !drafts[k].settings || !Array.isArray(drafts[k].skus)) {
-          drafts[k] = { settings: deepCopy(PRESETS[k].settings), skus: deepCopy(PRESETS[k].skus), modified: false };
+    /* Minimal Single Main Ledger + Unlimited User-Added Blank Ledgers */
+    function loadLedgerState() {
+      let savedDrafts = {};
+      try { savedDrafts = JSON.parse(localStorage.getItem(DRAFTS_KEY)) || {}; } catch (e) {}
+      let savedList = null;
+      try { savedList = JSON.parse(localStorage.getItem(LEDGER_LIST_KEY)); } catch (e) {}
+      let list = Array.isArray(savedList) && savedList.length
+        ? savedList.filter(x => x && x.id && x.name)
+        : [{ id: 'opc', name: '经营账本' }];
+      if (!list.some(x => x.id === 'opc')) list.unshift({ id: 'opc', name: '经营账本' });
+
+      // Ensure main ledger 'opc' preserves any previously edited active data
+      const prevActive = (() => { try { return localStorage.getItem(ACTIVE_KEY); } catch (e) { return ''; } })();
+      if (!savedDrafts.opc && prevActive && savedDrafts[prevActive]) {
+        savedDrafts.opc = savedDrafts[prevActive];
+      }
+
+      const cleanDrafts = {};
+      list.forEach(item => {
+        const d = savedDrafts[item.id];
+        if (d && d.settings && Array.isArray(d.skus)) {
+          cleanDrafts[item.id] = {
+            settings: { ...DEFAULT_SETTINGS, ...d.settings },
+            skus: d.skus,
+            modified: !!d.modified
+          };
         } else {
-          drafts[k].settings = { ...PRESETS[k].settings, ...drafts[k].settings };
+          cleanDrafts[item.id] = item.id === 'opc' ? deepCopy(MAIN_DEFAULT_LEDGER) : createBlankLedgerData();
         }
       });
-      return drafts;
+
+      const active = (prevActive && cleanDrafts[prevActive]) ? prevActive : 'opc';
+      return { list, drafts: cleanDrafts, active };
     }
 
-    let drafts = loadDrafts();
-    let activeKey = (() => {
-      try { const k = localStorage.getItem(ACTIVE_KEY); if (PRESETS[k]) return k; } catch (e) {}
-      return 'opc';
-    })();
+    const initLedgers = loadLedgerState();
+    let ledgerList = initLedgers.list;
+    let drafts = initLedgers.drafts;
+    let activeKey = initLedgers.active;
+
+    function getLedgerName(id) {
+      const item = ledgerList.find(x => x.id === id);
+      return item ? item.name : '经营账本';
+    }
     let scenarios = (() => {
       try { const s = JSON.parse(localStorage.getItem(SCENARIOS_KEY)); if (Array.isArray(s)) return s; } catch (e) {}
       return [];
@@ -1481,10 +1505,17 @@
       }
     }
 
-    function getState() { return drafts[activeKey]; }
+    function getState() {
+      if (!drafts[activeKey]) {
+        activeKey = 'opc';
+        if (!drafts.opc) drafts.opc = deepCopy(MAIN_DEFAULT_LEDGER);
+      }
+      return drafts[activeKey];
+    }
     function saveDrafts(skipSync) {
       try {
         localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
+        localStorage.setItem(LEDGER_LIST_KEY, JSON.stringify(ledgerList));
         localStorage.setItem(ACTIVE_KEY, activeKey);
       } catch (e) {}
       if (!skipSync) {
@@ -1507,12 +1538,23 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    /* Theme */
+    /* Theme (Single Sun/Moon Toggle) */
     function applyTheme(t) {
       const mode = t === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', mode);
       document.getElementById('themeColorMeta').setAttribute('content', mode === 'light' ? '#ffffff' : '#000000');
-      document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b.dataset.setTheme === mode));
+      const sun = document.getElementById('themeSunIcon');
+      const moon = document.getElementById('themeMoonIcon');
+      const btn = document.getElementById('themeToggleBtn');
+      if (sun && moon) {
+        sun.style.display = mode === 'dark' ? '' : 'none';
+        moon.style.display = mode === 'light' ? '' : 'none';
+      }
+      if (btn) {
+        const label = mode === 'dark' ? '切换纯白模式' : '切换纯黑模式';
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-label', label);
+      }
       try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
     }
 
@@ -1603,13 +1645,14 @@
 
     /* Render UI */
     function renderLedgerChips() {
-      document.querySelectorAll('#ledgerChips .chip').forEach(btn => {
-        const k = btn.dataset.preset;
-        const isActive = k === activeKey;
-        btn.classList.toggle('active', isActive);
-        const mod = drafts[k] && drafts[k].modified;
-        btn.innerHTML = `${esc(PRESETS[k].label)}${mod ? '<span class="saved-dot" title="已自动保存你的修改"></span>' : ''}`;
-      });
+      const wrap = document.getElementById('ledgerChips');
+      if (!wrap) return;
+      const chipsHtml = ledgerList.map(item => {
+        const isActive = item.id === activeKey;
+        const canDel = item.id !== 'opc';
+        return `<button class="chip ${isActive ? 'active' : ''}" data-ledger-id="${esc(item.id)}" type="button" title="双击可改名"><span>${esc(item.name)}</span>${canDel ? `<span class="chip-del" data-del-ledger="${esc(item.id)}" title="删除这个账本">×</span>` : ''}</button>`;
+      }).join('');
+      wrap.innerHTML = chipsHtml + `<button class="chip-add" id="addLedgerBtn" type="button" title="新建空白账本" aria-label="新建空白账本"><svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>`;
     }
 
     function renderSettings() {
@@ -2032,7 +2075,7 @@
       const selectedPrompts = matched.slice(0, 2).map(s => s.prompt).join('\n\n');
 
       const ledgerBlock = [
-        `当前账本：${PRESETS[activeKey].label}（共 ${m.activeCount} 款有效茶品）`,
+        `当前账本：${getLedgerName(activeKey)}（共 ${m.activeCount} 款有效茶品）`,
         `月总销售额：${fmtMoney(m.sales)}｜月总销量：${m.totalUnits} 盒｜平均每盒净赚：${fmtMoney(m.avgUnitContrib)}`,
         `预计月利润：${fmtMoney(m.profit)}${m.ownerPay > 0 ? `｜扣个人工资（${fmtMoney(m.ownerPay)}）后净赚：${fmtMoney(m.profitAfterOwner)}` : ''}`,
         `每月固定费：${fmtMoney(st.settings.fixedCost)}｜每月推广费：${fmtMoney(st.settings.adSpend)}｜保本线：${fmtMoney(m.breakEven)}（约 ${m.breakEvenUnits} 盒）｜安全边际：${fmtRate(m.safety)}`,
@@ -2237,7 +2280,7 @@
       const st = getState();
       const m = calcSummary(st);
       return [
-        `【环星茶物 · ${PRESETS[activeKey].label}经营账本】`,
+        `【环星茶物 · ${getLedgerName(activeKey)}】`,
         `每月预计赚到：${fmtMoney(m.profit)}${m.ownerPay > 0 ? `（扣个人工资后 ${fmtMoney(m.profitAfterOwner)}）` : ''}`,
         `每月一共卖：${fmtMoney(m.sales)}（共 ${fmtInt(m.totalUnits)} 盒）`,
         `每卖 100 元实际留下：¥${m.contributionRate !== null ? (m.contributionRate * 100).toFixed(1) : '—'}`,
@@ -2298,7 +2341,7 @@
 
       ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = P.t1; ctx.font = '600 23px -apple-system, "PingFang SC", sans-serif';
-      ctx.fillText(`环星茶物 · ${PRESETS[activeKey].label}账本`, 34, 52);
+      ctx.fillText(`环星茶物 · ${getLedgerName(activeKey)}`, 34, 52);
       ctx.fillStyle = P.t3; ctx.font = '12.5px -apple-system, "PingFang SC", sans-serif';
       ctx.fillText(`${new Date().toISOString().slice(0, 10)}  ·  ${m.activeCount} 款茶  ·  月销 ${fmtInt(m.totalUnits)} 盒`, 34, 78);
       ctx.fillStyle = P.line; ctx.fillRect(34, 98, W - 68, 1);
@@ -2361,32 +2404,68 @@
     }
 
     /* Events */
-    document.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.setTheme)));
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
     document.querySelectorAll('[data-mob-tab]').forEach(b => b.addEventListener('click', () => applyMobileTab(b.dataset.mobTab)));
     window.addEventListener('resize', syncMobileMount);
 
-    // Switch ledger WITHOUT losing any previous edits!
-    document.querySelectorAll('#ledgerChips .chip').forEach(btn => btn.addEventListener('click', () => {
-      activeKey = btn.dataset.preset;
-      saveDrafts();
-      renderSkuList();
-      renderSummary();
-      showToast(`已切到「${PRESETS[activeKey].label}」（你填的内容都保留着）`);
-    }));
+    // Dynamic Ledger Bar: Single '经营账本' + '+' creates blank ledger
+    document.getElementById('ledgerChips').addEventListener('click', e => {
+      const del = e.target.closest('[data-del-ledger]');
+      if (del) {
+        e.stopPropagation();
+        const id = del.dataset.delLedger;
+        if (id === 'opc') return;
+        const name = getLedgerName(id);
+        if (!window.confirm(`确定删除「${name}」吗？`)) return;
+        ledgerList = ledgerList.filter(x => x.id !== id);
+        delete drafts[id];
+        if (activeKey === id) activeKey = 'opc';
+        saveDrafts();
+        renderSkuList();
+        renderSummary();
+        showToast(`已删除「${name}」`);
+        return;
+      }
+      if (e.target.closest('#addLedgerBtn')) {
+        const id = 'ledger-' + Date.now();
+        const name = `空白账本 ${ledgerList.length + 1}`;
+        ledgerList.push({ id, name });
+        drafts[id] = createBlankLedgerData();
+        activeKey = id;
+        saveDrafts();
+        renderSkuList();
+        renderSummary();
+        showToast(`已新建「${name}」`);
+        return;
+      }
+      const chip = e.target.closest('[data-ledger-id]');
+      if (chip) {
+        activeKey = chip.dataset.ledgerId;
+        saveDrafts();
+        renderSkuList();
+        renderSummary();
+      }
+    });
+
+    document.getElementById('ledgerChips').addEventListener('dblclick', e => {
+      const chip = e.target.closest('[data-ledger-id]');
+      if (!chip || e.target.closest('[data-del-ledger]')) return;
+      const item = ledgerList.find(x => x.id === chip.dataset.ledgerId);
+      if (!item) return;
+      const next = window.prompt('给这个账本改个名字：', item.name);
+      if (next && next.trim()) {
+        item.name = next.trim().slice(0, 16);
+        saveDrafts();
+        renderLedgerChips();
+      }
+    });
 
     document.getElementById('clearCurrentBtn').addEventListener('click', () => {
-      if (!window.confirm(`确定把「${PRESETS[activeKey].label}」里的数字全部清零吗？其他账本不受影响。`)) return;
-      drafts[activeKey] = {
-        settings: {
-          fixedCost: 0, adSpend: 0, ownerPay: 0, targetProfit: 0,
-          taxRate: 0, initialStockMonths: 1, repeatRate: 0, repeatTouchCost: 0,
-          inventoryDays: 0, settlementDays: 0, supplierTerms: 0
-        },
-        skus: [
-          { id: 'sku-' + Date.now(), name: '', channel: '', volume: 0, price: 0, teaCost: 0, fulfilment: 0, channelRate: 0, otherVariable: 0 }
-        ],
-        modified: true
-      };
+      if (!window.confirm(`确定把「${getLedgerName(activeKey)}」里的数字全部清零吗？`)) return;
+      drafts[activeKey] = createBlankLedgerData();
       saveDrafts();
       renderSkuList();
       renderSummary();
@@ -2514,20 +2593,25 @@
 
     document.getElementById('toggleApiBtn').addEventListener('click', () => {
       const d = document.getElementById('apiDrawer');
-      d.classList.toggle('open');
-      if (d.classList.contains('open')) {
+      const open = d.classList.toggle('open');
+      document.getElementById('toggleApiBtn').classList.toggle('active', open);
+      if (open) {
         llmCfg = normalizeLlmCfg(llmCfg);
         document.getElementById('apiBaseInput').value = llmCfg.base || '';
         document.getElementById('apiModelInput').value = llmCfg.model || '';
         document.getElementById('apiKeyInput').value = llmCfg.key || '';
         document.getElementById('apiStatus').className = 'api-status';
+        refreshChatSub();
       }
     });
     function refreshChatSub() {
       llmCfg = normalizeLlmCfg(llmCfg);
-      document.getElementById('chatModeSub').textContent = (llmCfg.key && llmCfg.base)
-        ? `已接入自定义 AI（${llmCfg.model || 'deepseek-chat'}）`
-        : '已读取你当前账本，免费离线现算给方案';
+      const sub = document.getElementById('chatModeSub');
+      if (sub) {
+        sub.textContent = (llmCfg.key && llmCfg.base)
+          ? `当前 AI：${llmCfg.model || 'deepseek-chat'}`
+          : '当前：内置免费算账顾问';
+      }
     }
     document.getElementById('testApiBtn').addEventListener('click', async () => {
       const candidate = normalizeLlmCfg({
@@ -2568,6 +2652,7 @@
       touchLocalMeta();
       scheduleCloudPush(true);
       document.getElementById('apiDrawer').classList.remove('open');
+      document.getElementById('toggleApiBtn').classList.remove('active');
       refreshChatSub();
       showToast(llmCfg.key ? `已保存（${llmCfg.model || 'deepseek-chat'}），可直接提问` : '已切换为内置免费算账顾问');
     });
@@ -2577,6 +2662,7 @@
       touchLocalMeta();
       scheduleCloudPush(true);
       document.getElementById('apiDrawer').classList.remove('open');
+      document.getElementById('toggleApiBtn').classList.remove('active');
       refreshChatSub();
       showToast('已恢复内置免费算账顾问');
     });
@@ -2624,7 +2710,7 @@
       const connBtn = document.getElementById('connectSyncBtn');
       if (!summary) return;
       if (connected) {
-        summary.innerHTML = `<strong>已开启私有云自动同步</strong>（上次同步：${formatSyncTime(syncCfg.lastSyncAt)}）<br>同步范围：AI 接口与密钥、全部 AI 聊天记录、5 套账本与另存方案。`;
+        summary.innerHTML = `<strong>已开启私有云自动同步</strong>（上次同步：${formatSyncTime(syncCfg.lastSyncAt)}）<br>同步范围：AI 接口与密钥、全部 AI 聊天记录、全部账本与另存方案。`;
         guide.style.display = 'none';
         disBtn.style.display = '';
         nowBtn.style.display = '';
@@ -2642,9 +2728,10 @@
 
     function buildSyncPayload() {
       return {
-        version: 1,
+        version: 2,
         updatedAt: localMeta.updatedAt || Date.now(),
         activeKey,
+        ledgerList,
         drafts,
         scenarios,
         llmCfg: normalizeLlmCfg(llmCfg),
@@ -2661,16 +2748,26 @@
       let changed = false;
 
       if (shouldAdoptAll && remote.drafts && typeof remote.drafts === 'object') {
-        Object.keys(PRESETS).forEach(k => {
-          if (remote.drafts[k] && remote.drafts[k].settings && Array.isArray(remote.drafts[k].skus)) {
-            drafts[k] = {
-              settings: { ...PRESETS[k].settings, ...remote.drafts[k].settings },
-              skus: deepCopy(remote.drafts[k].skus),
-              modified: !!remote.drafts[k].modified
+        const nextList = Array.isArray(remote.ledgerList) && remote.ledgerList.length
+          ? remote.ledgerList.filter(x => x && x.id && x.name)
+          : [{ id: 'opc', name: '经营账本' }];
+        if (!nextList.some(x => x.id === 'opc')) nextList.unshift({ id: 'opc', name: '经营账本' });
+        const nextDrafts = {};
+        nextList.forEach(item => {
+          const d = remote.drafts[item.id];
+          if (d && d.settings && Array.isArray(d.skus)) {
+            nextDrafts[item.id] = {
+              settings: { ...DEFAULT_SETTINGS, ...d.settings },
+              skus: deepCopy(d.skus),
+              modified: !!d.modified
             };
+          } else {
+            nextDrafts[item.id] = item.id === 'opc' ? deepCopy(MAIN_DEFAULT_LEDGER) : createBlankLedgerData();
           }
         });
-        if (remote.activeKey && PRESETS[remote.activeKey]) activeKey = remote.activeKey;
+        ledgerList = nextList;
+        drafts = nextDrafts;
+        activeKey = (remote.activeKey && drafts[remote.activeKey]) ? remote.activeKey : 'opc';
         if (Array.isArray(remote.scenarios)) scenarios = deepCopy(remote.scenarios);
         saveDrafts(true);
         saveScenarios(true);
@@ -2964,7 +3061,7 @@
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 5, activeKey, drafts, scenarios }, null, 2)], { type: 'application/json' }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 6, activeKey, ledgerList, drafts, scenarios }, null, 2)], { type: 'application/json' }));
       a.download = `环星茶物全部账本备份_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       showToast('已导出全部账本备份');
@@ -2976,7 +3073,12 @@
       r.onload = () => {
         try {
           const p = JSON.parse(r.result);
-          if (p.drafts) { drafts = p.drafts; if (p.activeKey && PRESETS[p.activeKey]) activeKey = p.activeKey; }
+          if (p.drafts) {
+            if (Array.isArray(p.ledgerList) && p.ledgerList.length) ledgerList = p.ledgerList;
+            else ledgerList = [{ id: 'opc', name: '经营账本' }];
+            drafts = p.drafts;
+            activeKey = (p.activeKey && drafts[p.activeKey]) ? p.activeKey : 'opc';
+          }
           if (Array.isArray(p.scenarios)) scenarios = p.scenarios;
           saveDrafts(); saveScenarios(); renderSkuList(); renderSummary();
           showToast('备份已恢复');
