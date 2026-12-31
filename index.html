@@ -586,6 +586,30 @@
       font-size: 12px;
     }
     .api-drawer small { font-size: 11px; color: var(--t3); }
+    .api-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .api-preset-btn {
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid var(--line-s);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--t2);
+      font-size: 11px;
+    }
+    .api-preset-btn:hover { border-color: var(--t1); color: var(--t1); }
+    .api-status {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--t2);
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      display: none;
+    }
+    .api-status.show { display: block; }
+    .api-status.ok { color: var(--pos); border-color: var(--pos); }
+    .api-status.err { color: var(--neg); border-color: var(--neg); }
 
     /* Sliders & Scenarios */
     .slider-group { display: grid; gap: 14px; }
@@ -1072,12 +1096,19 @@
         </div>
 
         <div class="api-drawer" id="apiDrawer">
-          <small>可选：默认用内置算账专家引擎（免费秒回）。如需接入 DeepSeek / 豆包等大模型深度自由聊天，可在此填自己的 API（仅存你本机）：</small>
-          <input id="apiBaseInput" type="text" placeholder="接口地址，如 https://api.deepseek.com/v1">
-          <input id="apiModelInput" type="text" placeholder="模型名，如 deepseek-chat">
-          <input id="apiKeyInput" type="password" placeholder="API Key（留空则用内置免费算账顾问）">
-          <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <small>可选：默认用内置算账专家（免费秒回）。如需接 DeepSeek 等大模型，填入参数（仅存本机，模型名需全小写）：</small>
+          <div class="api-presets">
+            <span style="font-size:11px;color:var(--t3);">快捷填充：</span>
+            <button class="api-preset-btn" type="button" data-api-preset="deepseek-chat">DeepSeek · deepseek-chat</button>
+            <button class="api-preset-btn" type="button" data-api-preset="deepseek-flash">DeepSeek · deepseek-flash</button>
+          </div>
+          <input id="apiBaseInput" type="text" placeholder="接口地址，如 https://api.deepseek.com">
+          <input id="apiModelInput" type="text" placeholder="模型名（全小写），如 deepseek-chat">
+          <input id="apiKeyInput" type="password" placeholder="API Key（sk- 开头，留空则用内置免费顾问）">
+          <div class="api-status" id="apiStatus" role="status"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
             <button class="btn" id="clearApiBtn" type="button">用内置免费版</button>
+            <button class="btn" id="testApiBtn" type="button">测试连接</button>
             <button class="btn btn-primary" id="saveApiBtn" type="button">保存设置</button>
           </div>
         </div>
@@ -1774,42 +1805,110 @@
       return lines.join('\n');
     }
 
+    function normalizeLlmCfg(raw) {
+      let base = String(raw?.base || '').trim().replace(/^['"]|['"]$/g, '');
+      let model = String(raw?.model || '').trim().replace(/^['"]|['"]$/g, '');
+      let key = String(raw?.key || '').trim().replace(/^['"]|['"]$/g, '').replace(/^Bearer\s+/i, '');
+      if (key && !base) base = 'https://api.deepseek.com';
+      if (base && !/^https?:\/\//i.test(base)) base = 'https://' + base;
+      base = base.replace(/\/chat\/completions\/?$/i, '').replace(/\/+$/, '');
+      if (/^https?:\/\/api\.deepseek\.com\/anthropic$/i.test(base)) {
+        base = 'https://api.deepseek.com';
+      }
+      if (!model && key && /deepseek/i.test(base)) model = 'deepseek-chat';
+      if (model && (/deepseek/i.test(base) || /^deepseek/i.test(model))) {
+        model = model.toLowerCase();
+      }
+      return { base, model, key };
+    }
+
+    function explainApiError(status, rawMsg, cfg) {
+      const msg = String(rawMsg || '');
+      if (status === 401 || /auth|invalid.*key|incorrect api key/i.test(msg)) {
+        return `API Key 不正确或已失效（401）。请到平台重新复制完整的 sk- 开头密钥。`;
+      }
+      if (status === 402 || /insufficient|balance|quota|credit/i.test(msg)) {
+        return `账户余额不足（402）。DeepSeek API 需要先在 platform.deepseek.com 充值（充几块钱就能用很久）。`;
+      }
+      if (status === 400 || status === 404 || /model.*not.*exist|not found|unknown model/i.test(msg)) {
+        return `模型名「${cfg.model || '未填'}」不存在或地址不对（${status || 400}）。DeepSeek 模型名必须全小写，请改成 deepseek-chat 或 deepseek-flash 重试。`;
+      }
+      if (status === 429 || /rate limit/i.test(msg)) {
+        return `请求太频繁或触发限流（429），等几秒再试。`;
+      }
+      if (!status) {
+        return `网络连不上接口（${msg || 'Failed to fetch'}）。请检查网络/代理，或确认该接口支持网页直接调用。`;
+      }
+      return `接口报错（${status}）：${msg || '请检查地址、模型名和 API Key'}`;
+    }
+
+    async function callExternalLlm(cfg, messages, maxTokens) {
+      const norm = normalizeLlmCfg(cfg);
+      if (!norm.key || !norm.base) throw { status: 0, message: '请先填写接口地址和 API Key' };
+      const endpoint = norm.base + '/chat/completions';
+      const payload = {
+        model: norm.model || 'deepseek-chat',
+        messages,
+        temperature: 0.6
+      };
+      if (maxTokens) payload.max_tokens = maxTokens;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + norm.key },
+          body: JSON.stringify(payload)
+        });
+      } catch (netErr) {
+        throw { status: 0, message: netErr?.message || '网络连接失败' };
+      }
+      const rawText = await res.text();
+      let json = null;
+      try { json = JSON.parse(rawText); } catch (e) {}
+      if (!res.ok) {
+        const errMsg = json?.error?.message || json?.message || rawText.slice(0, 180) || res.statusText;
+        throw { status: res.status, message: errMsg };
+      }
+      const choice = json?.choices?.[0]?.message;
+      const reply = (choice?.content || choice?.reasoning_content || '').trim();
+      if (!reply) throw { status: res.status, message: '接口返回了空内容' };
+      return reply;
+    }
+
     async function askAdvisor(question) {
       const q = question.trim();
       if (!q) return;
       appendMsg('user', q);
 
-      // If user configured an external OpenAI-compatible API key, call it with live ledger context
+      llmCfg = normalizeLlmCfg(llmCfg);
       if (llmCfg.key && llmCfg.base) {
         const pending = document.createElement('div');
         pending.className = 'msg ai';
-        pending.textContent = '正在结合你的账本数据思考中…';
+        pending.textContent = `正在用 ${llmCfg.model || 'deepseek-chat'} 结合你的账本数据思考中…`;
         chatMessages.appendChild(pending);
         chatMessages.scrollTop = chatMessages.scrollHeight;
         try {
           const st = getState();
           const m = calcSummary(st);
           const ctx = `你是「环星茶物」的茶叶经营顾问。请用简洁的大白话回答，必须基于用户当前真实账本数据给出可落地的数字和方案：\n当前账本：${PRESETS[activeKey].label}\n月总销售额：${fmtMoney(m.sales)}，总销量：${m.totalUnits}盒，预计月利润：${fmtMoney(m.profit)}，保本线：${fmtMoney(m.breakEven)}（约${m.breakEvenUnits}盒），安全边际：${fmtRate(m.safety)}，固定费：${st.settings.fixedCost}，推广费：${st.settings.adSpend}，个人工资：${st.settings.ownerPay}，首批备货：${fmtMoney(m.initialStockCost)}，启动资金池：${fmtMoney(m.launchFund)}。\nSKU明细：${m.rows.map(r => `${r.name}(${r.channel}) 卖¥${r.price}×${r.volume}盒, 进货¥${r.teaCost}, 包材快递¥${r.fulfilment}, 扣点${(r.rate*100).toFixed(1)}%, 每盒净赚${fmtMoney(r.unitContribution)}, 月留${fmtMoney(r.contribution)}`).join('；')}`;
-          const endpoint = llmCfg.base.replace(/\/+$/, '') + '/chat/completions';
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + llmCfg.key },
-            body: JSON.stringify({
-              model: llmCfg.model || 'deepseek-chat',
-              messages: [{ role: 'system', content: ctx }, { role: 'user', content: q }],
-              temperature: 0.6
-            })
-          });
-          const json = await res.json();
-          const reply = json?.choices?.[0]?.message?.content;
-          if (reply) {
-            pending.textContent = reply.trim();
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            return;
-          }
-          throw new Error('empty');
+          const recentTurns = chatHistory.slice(-7, -1).map(h => ({
+            role: h.role === 'user' ? 'user' : 'assistant',
+            content: h.text
+          }));
+          const reply = await callExternalLlm(llmCfg, [
+            { role: 'system', content: ctx },
+            ...recentTurns,
+            { role: 'user', content: q }
+          ]);
+          pending.textContent = reply;
+          chatHistory.push({ role: 'ai', text: reply });
+          chatMessages.scrollTop = chatMessages.scrollHeight;
+          return;
         } catch (err) {
-          pending.textContent = '（外部 AI 接口连接失败，已自动切回内置实时算账顾问）\n\n' + buildLocalAdvisorReply(q);
+          const reason = explainApiError(err?.status, err?.message, llmCfg);
+          const fallback = `（外部 AI 暂未接通：${reason}\n已自动切回内置实时算账顾问）\n\n` + buildLocalAdvisorReply(q);
+          pending.textContent = fallback;
+          chatHistory.push({ role: 'ai', text: fallback });
           chatMessages.scrollTop = chatMessages.scrollHeight;
           return;
         }
@@ -2140,30 +2239,72 @@
     });
     document.querySelectorAll('.q-chip').forEach(btn => btn.addEventListener('click', () => askAdvisor(btn.dataset.q)));
 
+    function showApiStatus(type, text) {
+      const el = document.getElementById('apiStatus');
+      el.className = 'api-status show' + (type ? ' ' + type : '');
+      el.textContent = text;
+    }
+
+    document.querySelectorAll('[data-api-preset]').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById('apiBaseInput').value = 'https://api.deepseek.com';
+      document.getElementById('apiModelInput').value = btn.dataset.apiPreset;
+      showApiStatus('', `已填入 DeepSeek（${btn.dataset.apiPreset}），粘贴你的 sk- 密钥后点「测试连接」或「保存设置」。`);
+    }));
+
     document.getElementById('toggleApiBtn').addEventListener('click', () => {
       const d = document.getElementById('apiDrawer');
       d.classList.toggle('open');
       if (d.classList.contains('open')) {
+        llmCfg = normalizeLlmCfg(llmCfg);
         document.getElementById('apiBaseInput').value = llmCfg.base || '';
         document.getElementById('apiModelInput').value = llmCfg.model || '';
         document.getElementById('apiKeyInput').value = llmCfg.key || '';
+        document.getElementById('apiStatus').className = 'api-status';
       }
     });
     function refreshChatSub() {
+      llmCfg = normalizeLlmCfg(llmCfg);
       document.getElementById('chatModeSub').textContent = (llmCfg.key && llmCfg.base)
-        ? `已接入自定义 AI（${llmCfg.model || '默认模型'}）`
+        ? `已接入自定义 AI（${llmCfg.model || 'deepseek-chat'}）`
         : '已读取你当前账本，免费离线现算给方案';
     }
+    document.getElementById('testApiBtn').addEventListener('click', async () => {
+      const candidate = normalizeLlmCfg({
+        base: document.getElementById('apiBaseInput').value,
+        model: document.getElementById('apiModelInput').value,
+        key: document.getElementById('apiKeyInput').value
+      });
+      document.getElementById('apiBaseInput').value = candidate.base;
+      document.getElementById('apiModelInput').value = candidate.model;
+      document.getElementById('apiKeyInput').value = candidate.key;
+      if (!candidate.key) {
+        showApiStatus('err', '请先粘贴你的 API Key（sk- 开头）。');
+        return;
+      }
+      showApiStatus('', `正在测试连接 ${candidate.model || 'deepseek-chat'} …`);
+      try {
+        await callExternalLlm(candidate, [{ role: 'user', content: '回复“连接正常”四个字即可' }], 16);
+        llmCfg = candidate;
+        try { localStorage.setItem(API_KEY_STORE, JSON.stringify(llmCfg)); } catch (e) {}
+        refreshChatSub();
+        showApiStatus('ok', `连接成功！已自动保存（${candidate.model}），现在可以直接在下面提问了。`);
+      } catch (err) {
+        showApiStatus('err', explainApiError(err?.status, err?.message, candidate));
+      }
+    });
     document.getElementById('saveApiBtn').addEventListener('click', () => {
-      llmCfg = {
-        base: document.getElementById('apiBaseInput').value.trim(),
-        model: document.getElementById('apiModelInput').value.trim(),
-        key: document.getElementById('apiKeyInput').value.trim()
-      };
+      llmCfg = normalizeLlmCfg({
+        base: document.getElementById('apiBaseInput').value,
+        model: document.getElementById('apiModelInput').value,
+        key: document.getElementById('apiKeyInput').value
+      });
+      document.getElementById('apiBaseInput').value = llmCfg.base;
+      document.getElementById('apiModelInput').value = llmCfg.model;
+      document.getElementById('apiKeyInput').value = llmCfg.key;
       try { localStorage.setItem(API_KEY_STORE, JSON.stringify(llmCfg)); } catch (e) {}
       document.getElementById('apiDrawer').classList.remove('open');
       refreshChatSub();
-      showToast(llmCfg.key ? '已开启自定义 AI 对话' : '已切换为内置免费算账顾问');
+      showToast(llmCfg.key ? `已保存（${llmCfg.model || 'deepseek-chat'}），可直接提问` : '已切换为内置免费算账顾问');
     });
     document.getElementById('clearApiBtn').addEventListener('click', () => {
       llmCfg = { base: '', model: '', key: '' };
